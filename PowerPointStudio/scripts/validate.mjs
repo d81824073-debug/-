@@ -20,7 +20,7 @@ for (const name of slideFiles) {
   if (!xml.includes("<p:sld")) fail(name + " is not a slide XML part");
   if (/\b(?:NaN|Infinity|-Infinity)\b/.test(xml)) fail(name + " contains invalid numeric values");
   if (!xml.includes("<p:spTree")) fail(name + " has no shape tree");
-  if ((xml.match(/<p:transition\\b/g) || []).length > 1) fail(name + " contains duplicate transition nodes");
+  if ((xml.split("<p:transition").length - 1) > 1) fail(name + " contains duplicate transition nodes");
 }
 
 const relFiles = names.filter(n => n.startsWith("ppt/slides/_rels/") && n.endsWith(".rels"));
