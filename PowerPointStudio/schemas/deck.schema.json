@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/powerpoint-studio/deck.schema.json",
+  "title": "PowerPoint Studio deck",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "slides"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "midnight",
+        "light",
+        "editorial",
+        "neon"
+      ]
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "cover",
+              "section",
+              "bullets",
+              "split",
+              "quote",
+              "stats",
+              "chart",
+              "timeline",
+              "image",
+              "closing"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "leftTitle": {
+            "type": "string"
+          },
+          "leftBody": {
+            "type": "string"
+          },
+          "rightTitle": {
+            "type": "string"
+          },
+          "rightBody": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "chart": {
+            "type": "object",
+            "required": [
+              "labels",
+              "values"
+            ],
+            "properties": {
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "seriesName": {
+                "type": "string"
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "image": {
+            "type": "string"
+          },
+          "imageCaption": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
