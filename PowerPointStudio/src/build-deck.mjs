@@ -78,15 +78,25 @@ async function resolveImageAsset(value,slideNo){
 for (let i=0;i<deck.slides.length;i++) {
  const d=deck.slides[i], s=slide();
  switch(d.type) {
-  case "cover":
-   tag(s,d.eyebrow||"A POWERFUL PRESENTATION",.82,.8);
-   tx(s,d.title||deck.title,.82,2.0,8.5,1.65,{fontFace:STYLE.display,fontSize:STYLE.titleSize+4,bold:true,charSpacing:-1.0,valign:"mid"});
-   if(d.subtitle) tx(s,d.subtitle,.86,4.0,7.3,.8,{fontSize:16,color:C.muted,valign:"top"});
-   shape(s,9.55,1.55,2.7,3.8,C.panel);
-   tag(s,"THE BIG IDEA",9.88,1.9);
-   tx(s,String(i+1).padStart(2,"0"),9.88,2.45,1.8,.9,{fontFace:"Aptos Display",fontSize:50,bold:true,color:C.accent});
-   tx(s,"CLARITY  /  STORY\nDEPTH  /  IMPACT",9.9,3.75,2.0,.8,{fontSize:10,bold:true,color:C.muted,charSpacing:1.1});
+  case "cover": {
+   if(d.image) {
+    const coverPath=await resolveImageAsset(d.image,i+1);
+    s.addImage({path:coverPath,x:0,y:0,w:W,h:7.5,sizing:{type:"cover",w:W,h:7.5},altText:d.alt||d.title||"Cover photograph"});
+    s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:W,h:7.5,line:{color:"080B10",transparency:100},fill:{color:"080B10",transparency:34}});
+    s.addShape(pptx.ShapeType.rect,{x:0,y:4.65,w:W,h:2.85,line:{color:"080B10",transparency:100},fill:{color:"080B10",transparency:18}});
+    tag(s,d.eyebrow||"FEATURE STORY",.86,.8);
+    tx(s,d.title||deck.title,.86,2.0,10.8,1.7,{fontFace:STYLE.display,fontSize:STYLE.titleSize+4,bold:true,charSpacing:-1.0,color:"FFFFFF",valign:"mid"});
+    if(d.subtitle) tx(s,d.subtitle,.9,4.05,8.8,.72,{fontSize:16,color:"F0F0F0",valign:"top"});
+    if(d.imageCredit) tx(s,"IMAGE: "+d.imageCredit,.9,6.7,11.0,.2,{fontSize:7,color:"E5E5E5"});
+   } else {
+    tag(s,d.eyebrow||"A POWERFUL PRESENTATION",.82,.8);
+    tx(s,d.title||deck.title,.82,1.9,10.8,2.0,{fontFace:STYLE.display,fontSize:STYLE.titleSize+4,bold:true,charSpacing:-1.0,valign:"mid"});
+    s.addShape(pptx.ShapeType.rect,{x:.84,y:4.18,w:1.15,h:.055,line:{color:C.accent,transparency:100},fill:{color:C.accent}});
+    if(d.subtitle) tx(s,d.subtitle,.86,4.58,8.2,.82,{fontSize:17,color:C.muted,valign:"top"});
+    tx(s,"POWERPOINT STUDIO",.86,6.45,3.5,.25,{fontSize:9,bold:true,color:C.muted,charSpacing:2.0});
+   }
    break;
+  }
   case "section":
    tag(s,d.eyebrow||"CHAPTER");
    tx(s,d.title||"",.75,2.1,10.8,1.25,{fontFace:STYLE.display,fontSize:STYLE.titleSize+6,bold:true,charSpacing:-.8});
