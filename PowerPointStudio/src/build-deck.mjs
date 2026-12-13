@@ -57,7 +57,7 @@ pptx.defineSlideMaster({
 const W=13.333;
 const tx=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,margin:0,breakLine:false,fit:"shrink",fontFace:STYLE.body,fontSize:15,color:C.fg,valign:"mid",...o});
 const shape=(s,x,y,w,h,fill=C.panel,line=C.line)=>s.addShape(STYLE.radius===0?pptx.ShapeType.rect:pptx.ShapeType.roundRect,{x,y,w,h,rectRadius:STYLE.radius,radius:STYLE.radius,line:{color:line,width:.8},fill:{color:fill}});
-const tag=(s,t,x=.72,y=.55)=>tx(s,(t||"").toUpperCase(),x,y,8,.2,{fontSize:8,bold:true,charSpacing:2,color:C.accent});
+const tag=(s,t,x=.72,y=.55)=>tx(s,(t||"").toUpperCase(),x,y,Math.max(.4,12.72-x),.2,{fontSize:8,bold:true,charSpacing:2,color:C.accent});
 const heading=(s,t,x=.72,y=1.0,w=11.8)=>tx(s,t,x,y,w,.78,{fontFace:STYLE.display,fontSize:STYLE.titleSize,bold:true,charSpacing:-.6});
 const sub=(s,t,x=.75,y=1.86,w=10.9)=>tx(s,t,x,y,w,.5,{fontSize:12,color:C.muted,valign:"top"});
 const addNotes=(s,n)=>{if(n && typeof s.addNotes==="function") s.addNotes(n);};
