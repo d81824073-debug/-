@@ -178,7 +178,9 @@ for (let i=0;i<deck.slides.length;i++) {
     chartColors:[C.accent],showBorder:false,showValAxis:true,showCatAxis:true,
     showMajorGridLine:true,valGridLine:{color:C.line,width:1},
     dataLabelPosition:"outEnd",dataLabelColor:C.fg,dataLabelFormatCode:"0"
-   }); break;
+   });
+   if(d.chart.source) tx(s,"SOURCE: "+d.chart.source,.92,6.32,11.3,.22,{fontSize:8,color:C.muted});
+   break;
   case "timeline":
    tag(s,d.eyebrow||"ROADMAP"); heading(s,d.title||"Путь к результату");
    const steps=(d.steps||[]).slice(0,5), gap=11.6/Math.max(steps.length,1);
