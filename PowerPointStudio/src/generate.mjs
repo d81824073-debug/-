@@ -43,7 +43,7 @@ const rect = (s, x, y, w, h, fill, radius = 0.16, line = fill) =>
     radius, line: { color: line, transparency: 100 },
     fill: { color: fill } });
 const label = (s, text, x, y, color = C.cyan) =>
-  addText(s, text.toUpperCase(), x, y, 5, 0.22, {
+  addText(s, text.toUpperCase(), x, y, Math.max(0.4, W - x - 0.25), 0.22, {
     fontSize: 9, bold: true, charSpacing: 2.2, color
   });
 const title = (s, text, x = 0.72, y = 0.78, w = 11.7) =>
@@ -63,8 +63,8 @@ function addDarkGlow(s, x, y, size, color) {
 {
   const s = pptx.addSlide();
   s.background = { color: C.bg };
-  addDarkGlow(s, 8.6, -1.6, 5.5, "183C5C");
-  addDarkGlow(s, 10.1, 3.4, 3.4, "153C3C");
+  addDarkGlow(s, 8.6, 0.1, 4.2, "183C5C");
+  addDarkGlow(s, 10.1, 4.0, 2.7, "153C3C");
   s.addShape(pptx.ShapeType.rect, { x: 0.72, y: 0.68, w: 0.08, h: 0.5,
     line: { color: C.cyan, transparency: 100 }, fill: { color: C.cyan } });
   label(s, "Presentation system / 2026", 0.95, 0.79);
