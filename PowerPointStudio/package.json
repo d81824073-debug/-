@@ -1,6 +1,6 @@
 {
   "name": "powerpoint-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Data-driven, editable PowerPoint authoring engine with validation and rendering QA.",
