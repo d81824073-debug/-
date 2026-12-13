@@ -52,7 +52,7 @@ pptx.defineSlideMaster({
   {text:{text:"POWERPOINT STUDIO",options:{x:.65,y:7.16,w:3.1,h:.16,fontFace:"Aptos",fontSize:7,color:C.muted,charSpacing:1.5,margin:0}}},
   {text:{text:"DESIGNED TO COMMUNICATE",options:{x:9.55,y:7.16,w:3.05,h:.16,fontFace:"Aptos",fontSize:7,color:C.muted,align:"right",charSpacing:1.1,margin:0}}}
  ],
- slideNumber:{x:12.68,y:7.14,color:C.muted,fontFace:"Aptos",fontSize:7}
+ slideNumber:{x:12.25,y:7.14,color:C.muted,fontFace:"Aptos",fontSize:7}
 });
 const W=13.333;
 const tx=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,margin:0,breakLine:false,fit:"shrink",fontFace:STYLE.body,fontSize:15,color:C.fg,valign:"mid",...o});
