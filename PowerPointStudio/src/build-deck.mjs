@@ -111,11 +111,29 @@ for (let i=0;i<deck.slides.length;i++) {
    break;
   case "image": {
    tag(s,d.eyebrow||"VISUAL STORY"); heading(s,d.title||"Визуальный акцент");
-   if(!d.image) throw new Error("Slide "+(i+1)+": image path is required.");
-   const imagePath=path.resolve(base,d.image);
-   if(!fs.existsSync(imagePath)) throw new Error("Slide "+(i+1)+": image not found: "+imagePath);
-   s.addImage({path:imagePath,x:.82,y:2.1,w:11.65,h:4.15});
-   if(d.imageCaption) tx(s,d.imageCaption,.86,6.32,11,.3,{fontSize:9,color:C.muted});
+   if(!d.image) throw new Error("Slide "+(i+1)+": image path or HTTPS URL is required.");
+   const remote=/^https:\/\//i.test(d.image);
+   const imagePath=remote?d.image:path.resolve(base,d.image);
+   if(!remote && !fs.existsSync(imagePath)) throw new Error("Slide "+(i+1)+": image not found: "+imagePath);
+   const ix=d.x??.82, iy=d.y??2.1, iw=d.w??11.65, ih=d.h??4.15;
+   s.addImage({path:imagePath,x:ix,y:iy,w:iw,h:ih,sizing:{type:d.fit==="contain"?"contain":"cover",w:iw,h:ih},altText:d.alt||d.title||"Presentation photograph"});
+   if(d.imageCaption) tx(s,d.imageCaption,ix,iy+ih+.08,Math.min(iw,11.5),.25,{fontSize:9,color:C.muted});
+   if(d.imageCredit) tx(s,"Источник: "+d.imageCredit,ix,Math.min(6.78,iy+ih+.34),Math.min(iw,11.5),.2,{fontSize:7,color:C.muted});
+   break;
+  }
+  case "video": {
+   tag(s,d.eyebrow||"MOTION STORY"); heading(s,d.title||"Видеофрагмент");
+   const vx=d.x??.82, vy=d.y??2.05, vw=d.w??11.65, vh=d.h??4.35;
+   if(d.videoUrl) {
+    if(!/^https:\/\/www\.youtube\.com\/embed\//i.test(d.videoUrl) && !/^https:\/\/www\.youtube-nocookie\.com\/embed\//i.test(d.videoUrl)) throw new Error("Slide "+(i+1)+": online video must be a YouTube embed URL.");
+    s.addMedia({type:"online",link:d.videoUrl,x:vx,y:vy,w:vw,h:vh});
+   } else if(d.video) {
+    const videoPath=path.resolve(base,d.video);
+    if(!fs.existsSync(videoPath)) throw new Error("Slide "+(i+1)+": video file not found: "+videoPath);
+    if(!/\.(mp4|m4v|mov|mpg|mpeg)$/i.test(videoPath)) throw new Error("Slide "+(i+1)+": use MP4/M4V/MOV/MPG video for best PowerPoint compatibility.");
+    s.addMedia({type:"video",path:videoPath,x:vx,y:vy,w:vw,h:vh});
+   } else throw new Error("Slide "+(i+1)+": provide a local video file or a YouTube embed URL.");
+   if(d.videoCaption) tx(s,d.videoCaption,vx,vy+vh+.08,Math.min(vw,11.5),.25,{fontSize:9,color:C.muted});
    break;
   }
   case "closing":
