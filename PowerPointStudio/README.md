@@ -5,8 +5,8 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 ## Included capabilities
 
 - PptxGenJS-powered editable text, shapes and native PowerPoint charts.
-- JSON-driven authoring engine with 10 slide layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `closing`.
-- Four visual themes: `midnight`, `light`, `editorial`, `neon`.
+- JSON-driven authoring engine with 13 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `closing`.
+- Eight visual themes: `midnight`, `light`, `editorial`, `neon`, `obsidian`, `crimson`, `aurora`, `paper`.
 - Per-slide native fade, push and wipe transitions.
 - Speaker notes; local photos or direct HTTPS image URLs, with crop/contain positioning, alt text, captions and source credits.
 - Dedicated video slides with embedded local MP4/M4V/MOV/MPG files, plus YouTube embed links for Microsoft 365.
@@ -61,12 +61,12 @@ Or for a YouTube embed:
 }
 ```
 
-Direct image URLs are fetched by PowerPoint Studio during generation and stored in the deck; use stable image-file URLs (not search-result or webpage URLs). Include creator/license information in `imageCredit` and ensure you have rights to reuse the media.
+Direct HTTPS image URLs are downloaded during generation and embedded into the PPTX (20 MB per-image limit; JPEG, PNG, GIF, WebP and TIFF content types). Use stable direct image-file URLs, not search-result or webpage URLs. Include creator/license information in `imageCredit` and ensure you have rights to reuse the media.
 
 ## Quality gates
 
-1. JSON Schema validation rejects unsupported slide data.
-2. The PPTX package validator checks core Office parts, slide XML, relationships, and 16:9 dimensions.
+1. `scripts/preflight.mjs` checks slide count, canvas bounds, chart data, layout requirements and likely text-density problems. Run `npm run preflight`.
+2. JSON Schema validation rejects unsupported slide data. The PPTX package validator checks core Office parts, slide XML, relationships, and 16:9 dimensions.
 3. CI opens each generated deck in LibreOffice and exports PDF and per-slide PNG files.
 4. The render test checks that the PDF page count and PNG count match the slide count.
 5. A final human review in PowerPoint is still recommended for typography, image crop and cross-version rendering.
@@ -77,8 +77,8 @@ The project pins an override for the transitive `image-size` package to a patche
 
 ## Limits
 
-- Per-object entrance animations and motion paths are not implemented; only slide-level transitions are supported.
-- The generator accepts image URLs but does not provide an in-app image search browser; choose a direct image URL and record its license/creator.
+- Per-object entrance animations, motion paths and timeline choreography are not implemented; only slide-level transitions are supported.
+- The generator embeds direct HTTPS image URLs but does not provide an in-app image search browser; choose a direct image URL and record its license/creator.
 - Embedded local video playback depends on the viewer's PowerPoint version and installed codecs; online YouTube embeds require Microsoft 365/Office 365 and internet access.
 - Local images/videos must be supplied by the user and must have appropriate usage rights.
 - LibreOffice rendering is a strong smoke test, not a guarantee of identical Microsoft PowerPoint rendering.
@@ -86,7 +86,7 @@ The project pins an override for the transitive `image-size` package to a patche
 
 ## Next improvements
 
-- Add layout overflow and text-fit diagnostics.
-- Add licensed image import and attribution manifests.
+- Add font-aware text measurement and automatic overflow diagnostics.
+- Add a searchable, license-aware media library and attribution manifests.
 - Add pixel-based visual regression thresholds.
 - Add optional local LLM integration without making the build depend on an external API.
