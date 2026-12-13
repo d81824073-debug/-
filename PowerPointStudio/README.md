@@ -6,6 +6,8 @@ A zero-cost, reproducible PPTX generation starter isolated from the Android appl
 
 - **PptxGenJS** for native, editable PowerPoint text, shapes, charts, layouts and media placement.
 - A five-slide 16:9 visual showcase in Russian with a dark cinematic design system.
+- A JSON-driven authoring engine with 10 reusable slide types, four visual themes, speaker notes, local image placement, editable charts, and native fade/push/wipe slide transitions.
+- A nine-slide Formula 1 sample deck demonstrating the authoring engine.
 - **Structural QA** that opens the PPTX ZIP package, checks essential Office parts, slide XML, and slide relationship targets.
 - **Render smoke test** using LibreOffice and Poppler to export a PDF and per-slide PNG previews, then compare rendered page count with the PPTX slide count.
 - **GitHub Actions** build that generates and validates the deck and publishes it as a downloadable workflow artifact.
@@ -37,13 +39,13 @@ The generator and CI use open-source packages, LibreOffice, Poppler and GitHub-h
 ## Important limits
 
 - Structural validation cannot guarantee that every font is installed or that every slide renders identically across Office versions.
-- PptxGenJS is used here for editable slide construction. Complex PowerPoint-native entrance animations and transitions need a separate authoring/validation path; this starter does not claim to generate them.
+- PptxGenJS is used here for editable slide construction. Native slide-level fade, push and wipe transitions are supported. Per-object entrance/motion-path animations and embedded video authoring are not yet implemented.
 - Use properly licensed photographs/video assets and keep source/attribution notes with the project.
 - Do not place API keys or credentials in the repository.
 
 ## Next extension points
 
-- Add a content JSON schema and reusable slide-layout library.
+- Expand the reusable layout library and add content-fit diagnostics.
 - Add image search/import with license and attribution tracking.
-- Add LibreOffice PDF rendering plus slide-image visual review in CI.
+- Add pixel-based visual regression thresholds to the LibreOffice render pipeline.
 - Add optional local LLM integration through Ollama/Presenton where the machine has enough RAM/CPU.
