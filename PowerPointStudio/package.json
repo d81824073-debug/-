@@ -8,7 +8,7 @@
     "build": "node src/generate.mjs",
     "build:example": "node src/build-deck.mjs examples/demo.json dist/demo.pptx",
     "validate": "node scripts/validate.mjs dist/showcase.pptx",
-    "test": "npm run preflight && npm run build && npm run validate && node scripts/layout-audit.mjs dist/showcase.pptx && node scripts/package-audit.mjs dist/showcase.pptx && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run audit:layout && node scripts/package-audit.mjs dist/demo.pptx && npm run render-check && npm run render:demo",
+    "test": "npm run preflight && npm run build && npm run validate && node scripts/layout-audit.mjs dist/showcase.pptx && node scripts/font-audit.mjs dist/showcase.pptx && node scripts/package-audit.mjs dist/showcase.pptx && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run audit:layout && node scripts/package-audit.mjs dist/demo.pptx && node scripts/font-audit.mjs dist/demo.pptx && npm run render-check && npm run render:demo",
     "render-check": "node scripts/render-check.mjs dist/showcase.pptx",
     "render:demo": "node scripts/render-check.mjs dist/demo.pptx",
     "preflight": "node scripts/preflight.mjs examples/demo.json",
