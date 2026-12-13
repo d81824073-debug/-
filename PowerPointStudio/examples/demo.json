@@ -11,7 +11,10 @@
       "title": "Формула 1 — где технологии встречаются с пределом возможностей",
       "subtitle": "История скорости, инженерии и командной стратегии",
       "notes": "Начните с вопроса: что на самом деле делает болид быстрым?",
-      "transition": "fade"
+      "transition": "fade",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4d/BMW_Formula_1_race_car.jpg",
+      "alt": "BMW Sauber Formula 1 race car",
+      "imageCredit": "Mark Fosh / Wikimedia Commons / CC BY 2.0"
     },
     {
       "type": "section",
