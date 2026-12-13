@@ -90,3 +90,8 @@ The project pins an override for the transitive `image-size` package to a patche
 - Add a searchable, license-aware media library and attribution manifests.
 - Add pixel-based visual regression thresholds.
 - Add optional local LLM integration without making the build depend on an external API.
+
+
+### Evidence and accessibility metadata
+
+For chart slides, set `chart.source` to a concise source citation or explicitly state that values are illustrative. The source is rendered on-slide and the content preflight warns when it is missing. Supply meaningful `alt` text for every image and a `videoCaption` fallback for video slides. The accessibility audit also reports missing image descriptions and very small text.
