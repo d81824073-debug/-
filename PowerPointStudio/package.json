@@ -1,0 +1,19 @@
+{
+  "name": "powerpoint-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cost, reproducible PowerPoint generation and QA pipeline.",
+  "scripts": {
+    "build": "node src/generate.mjs",
+    "validate": "node scripts/validate.mjs dist/showcase.pptx",
+    "test": "npm run build && npm run validate"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
