@@ -31,8 +31,8 @@ jobs:
           sudo apt-get install -y libreoffice-impress poppler-utils
       - name: Install dependencies
         run: npm install
-      - name: Apply non-breaking dependency security fixes
-        run: npm audit fix
+      - name: Verify dependency security
+        run: npm audit --audit-level=high
       - name: Generate and validate PPTX
         run: npm test
       - uses: actions/upload-artifact@v4
