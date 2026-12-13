@@ -7,6 +7,7 @@ A zero-cost, reproducible PPTX generation starter isolated from the Android appl
 - **PptxGenJS** for native, editable PowerPoint text, shapes, charts, layouts and media placement.
 - A five-slide 16:9 visual showcase in Russian with a dark cinematic design system.
 - **Structural QA** that opens the PPTX ZIP package, checks essential Office parts, slide XML, and slide relationship targets.
+- **Render smoke test** using LibreOffice and Poppler to export a PDF and per-slide PNG previews, then compare rendered page count with the PPTX slide count.
 - **GitHub Actions** build that generates and validates the deck and publishes it as a downloadable workflow artifact.
 
 ## Run locally
@@ -27,11 +28,11 @@ Output: \`dist/showcase.pptx\`.
 2. Content is represented as slide-level data and designed with a consistent grid, hierarchy, typography and color tokens.
 3. PptxGenJS creates editable PowerPoint elements rather than flattening every slide into an image.
 4. The validator checks package structure and broken internal slide relationships.
-5. The exported deck should still receive a visual review in PowerPoint or LibreOffice before delivery.
+5. The CI render smoke test confirms that LibreOffice can open and render the deck and creates PDF/PNG previews. A human visual review in PowerPoint or LibreOffice is still required before delivery.
 
 ## Zero-cost operating model
 
-The generator and CI use open-source packages and GitHub-hosted runners. No paid API key is required to build the included showcase. AI-assisted research, image generation, or local model inference are optional separate stages; they are not silently assumed to be free.
+The generator and CI use open-source packages, LibreOffice, Poppler and GitHub-hosted runners. No paid API key is required to build or render the included showcase. AI-assisted research, image generation, or local model inference are optional separate stages; they are not silently assumed to be free.
 
 ## Important limits
 
