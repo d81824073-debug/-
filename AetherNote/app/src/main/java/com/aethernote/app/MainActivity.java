@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
   search.setText(query);search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){query=s.toString();draw();}public void afterTextChanged(Editable e){}});draw();
  }
  String tags(Note n){StringBuilder s=new StringBuilder();for(String x:n.tags){if(s.length()>0)s.append(", ");s.append(x);}return s.toString();}
+ void homeFilterRefresh(){home();}
  void draw(){
   LinearLayout list=(LinearLayout)content.findViewWithTag("list");if(list==null)return;list.removeAllViews();ArrayList<Note> sorted=new ArrayList<>(notes);Collections.sort(sorted,(a,b)->{if(a.pinned!=b.pinned)return a.pinned?-1:1;switch(sortMode){case 1:return Long.compare(a.updated,b.updated);case 2:return a.title.compareToIgnoreCase(b.title);case 3:return Integer.compare(b.body.length(),a.body.length());default:return Long.compare(b.updated,a.updated);}});int shown=0;
   for(Note n:sorted){if(filterMode==1&&(!n.pinned||n.archived))continue;if(filterMode==2&&!n.archived)continue;if(filterMode==0&&n.archived)continue;if(!(n.title+" "+n.body+" "+tags(n)).toLowerCase().contains(query.toLowerCase()))continue;shown++;LinearLayout c=col();c.setPadding(dp(15),dp(14),dp(15),dp(13));c.setBackground(gradient(blend(panel,n.pinned?0xffffc66d:accent,n.pinned?.16f:.075f),blend(panel,0xff080d1b,.12f),19));c.setElevation(dp(5));LinearLayout.LayoutParams p=lp(-1,-2);p.topMargin=dp(9);list.addView(c,p);
