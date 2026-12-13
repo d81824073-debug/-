@@ -20,6 +20,27 @@ Choose a narrative mode:
 Slide count follows the story, not an arbitrary template. Every slide has one job. Prefer assertion headlines that state the takeaway over generic labels.
 
 ## 3. Art direction
+A deck should feel art-directed for its subject, not assembled from a generic AI template. Avoid defaulting to the same rounded-card grid, centered heading, gradient, and icon pattern on every slide. Use a visual thesis: one clear visual metaphor, a specific image language, a deliberate type voice, and a controlled palette. Choose a style because it supports the story, not because it is fashionable.
+
+### Human-designed finish
+- Vary composition with purpose: full-bleed image, asymmetrical split, quiet text-only statement, data-led page, annotated image, diagram, and occasional structured comparison.
+- Let a strong photograph or a single large statement occupy the frame; do not put every idea in a card.
+- Use fewer, larger, more specific visual elements. Avoid generic icon decoration, random blobs, fake dashboards, excessive pills, gratuitous outlines, and meaningless numbers.
+- Prefer assertion headlines and editorial captions over generic headings such as “Overview” or “Key points”.
+- Introduce intentional irregularity: a shifted crop, a narrow caption rail, one oversized numeral, an offset column, or a full-bleed break. Keep the underlying grid disciplined.
+- Use real evidence: source notes, data labels, product details, diagrams, maps, and meaningful image captions. Never invent statistics or visual proof.
+- Use whitespace as an active compositional tool. Not every empty region needs to be filled.
+- Avoid uniform repetition: repeated components should establish a system, while the slide sequence should still have visual rhythm.
+
+### Style routing
+- Cinematic: dramatic scale, dark or deep tonal range, restrained copy, authentic full-bleed photography.
+- Editorial: serif display typography, warm paper palette, image/caption pairing, asymmetric magazine-like grids.
+- Swiss: strict alignment, typographic hierarchy, geometric clarity, minimal ornament.
+- Brutalist: oversized typography, hard edges, bold contrast, intentionally raw but controlled composition.
+- Minimal: generous negative space, quiet type, one dominant idea per slide.
+- Data story: evidence-led hierarchy, direct labels, precise chart annotation, restrained semantic color.
+
+
 Choose one art direction for the whole deck, then vary composition inside it. Avoid generic gradients, identical cards, and one repeated layout.
 Reusable style families: Swiss editorial; dark cinematic; modern corporate; magazine/editorial; brutalist/experimental; technical blueprint; data journalism; minimal academic.
 Use 1–2 type families and define display/title/body/label/caption roles. Use a restrained palette with semantic roles: background, surface, primary text, muted text, accent. Avoid accent color as decoration everywhere.
