@@ -130,4 +130,32 @@ for (let i=0;i<deck.slides.length;i++) {
 const out=path.resolve(outputFile);
 fs.mkdirSync(path.dirname(out),{recursive:true});
 await pptx.writeFile({fileName:out});
-console.log("Created "+out+" ("+deck.slides.length+" slides)");
+
+// PptxGenJS focuses on slide content; add standards-based PowerPoint transitions
+// to the slide XML package after generation. Keep the transition node in the
+// OOXML schema order: after clrMapOvr and before timing/extLst.
+const packageZip = await (await import("jszip")).default.loadAsync(fs.readFileSync(out));
+const transitionXml = {
+ fade: '<p:transition spd="med"><p:fade/></p:transition>',
+ push: '<p:transition spd="med"><p:push dir="l"/></p:transition>',
+ wipe: '<p:transition spd="med"><p:wipe dir="l"/></p:transition>'
+};
+for (let i=0;i<deck.slides.length;i++) {
+ const effect=deck.slides[i].transition;
+ if (!effect || effect==="none") continue;
+ const part="ppt/slides/slide"+(i+1)+".xml";
+ const entry=packageZip.file(part);
+ if (!entry) throw new Error("Missing slide XML while applying transition: "+part);
+ let xml=await entry.async("string");
+ if (xml.includes("<p:transition")) throw new Error("Slide already contains a transition: "+part);
+ const transition=transitionXml[effect];
+ if (!transition) throw new Error("Unsupported transition: "+effect);
+ if (xml.includes("</p:clrMapOvr>")) xml=xml.replace("</p:clrMapOvr>","</p:clrMapOvr>"+transition);
+ else xml=xml.replace("</p:sld>",transition+"</p:sld>");
+ packageZip.file(part,xml);
+}
+if (deck.slides.some(s=>s.transition && s.transition!=="none")) {
+ const patched=await packageZip.generateAsync({type:"nodebuffer",compression:"DEFLATE",compressionOptions:{level:6}});
+ fs.writeFileSync(out,patched);
+}
+console.log("Created "+out+" ("+deck.slides.length+" slides; native transitions applied where configured)");
