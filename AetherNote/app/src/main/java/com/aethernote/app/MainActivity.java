@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
  void theme(){if(paper){bg=0xfff4efe6;panel=0xfffffbf4;ink=0xff302c28;muted=0xff83796d;accent=0xff886bce;}else{bg=0xff0b1020;panel=0xff171f35;ink=0xffedf0ff;muted=0xff9aa7c2;accent=0xff8878ff;}getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);}
  GradientDrawable shape(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d;}
  TextView text(String s,int z,int c,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);if(b)t.setTypeface(null,Typeface.BOLD);return t;}
- LinearLayout col(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);return x;}LinearLayout row(){LinearLayout x=new LinearLayout(this);x.setGravity(Gravity.CENTER_VERTICAL);return x;}
+ LinearLayout col(){LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.VERTICAL);return x;}LinearLayout row(){LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.HORIZONTAL);x.setGravity(Gravity.CENTER_VERTICAL);return x;}
  LinearLayout.LayoutParams lp(int w,int h){return new LinearLayout.LayoutParams(w<0?w:dp(w),h<0?h:dp(h));}
  void gap(LinearLayout x,int h){x.addView(new View(this),lp(1,h));}
  Button button(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(-1);b.setTextSize(13);b.setBackground(shape(accent,14));return b;}
