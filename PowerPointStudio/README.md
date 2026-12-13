@@ -12,7 +12,7 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 - Dedicated video slides with embedded local MP4/M4V/MOV/MPG files, plus YouTube embed links for Microsoft 365.
 - Structural PPTX validation and LibreOffice/Poppler rendering checks.
 - GitHub Actions build that publishes PPTX, PDF and PNG artifacts.
-- A five-slide showcase plus a nine-slide Formula 1 sample.
+- A five-slide showcase plus an 18-slide Formula 1 sample.
 
 ## Design knowledge and agent workflow
 
@@ -38,7 +38,7 @@ Copy `examples/demo.json`, edit its text and data, then run:
 node src/build-deck.mjs examples/demo.json dist/my-presentation.pptx
 ```
 
-The JSON structure is defined in `schemas/deck.schema.json`. Each slide may include `notes` and `transition`. The `image` layout accepts a local image path relative to the JSON file or a direct HTTPS image URL. It supports `x`, `y`, `w`, `h`, `fit` (`cover`/`contain`), `alt`, `imageCaption`, and `imageCredit`.
+The JSON structure is defined in `schemas/deck.schema.json`. Set the deck-level `style` to `cinematic`, `editorial`, `swiss`, `brutalist`, `minimal`, or `data-story`; choose a color `theme` separately. Each slide may include `notes` and `transition`. The `image`, `image-text`, `hero-image`, and image-backed `cover` layouts accept a local image path relative to the JSON file or a direct HTTPS image URL. It supports `x`, `y`, `w`, `h`, `fit` (`cover`/`contain`), `alt`, `imageCaption`, and `imageCredit`.
 
 The `video` layout accepts either a local video file (`video`, embedded into the PPTX) or a YouTube embed URL (`videoUrl`, online playback in supported Microsoft 365 versions). Use MP4/H.264 for the broadest compatibility. Example:
 
