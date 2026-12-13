@@ -35,6 +35,6 @@ const pages = Number((info.match(/^Pages:\s+(\d+)/m) || [])[1]);
 if (pages !== expected) throw new Error("Rendered page count " + pages + " does not match PPTX slide count " + expected);
 
 run("pdftoppm", ["-png", "-r", "110", pdf, path.join(outDir, baseName + "-slide")]);
-const previews = fs.readdirSync(outDir).filter(n => /^slide-\d+\.png$/.test(n));
+const previews = fs.readdirSync(outDir).filter(n => n.startsWith(baseName + "-slide-") && n.endsWith(".png"));
 if (previews.length !== expected) throw new Error("Expected " + expected + " PNG previews, found " + previews.length);
 console.log("PASS: LibreOffice rendered " + pages + " slides; PDF and " + previews.length + " PNG previews created.");
