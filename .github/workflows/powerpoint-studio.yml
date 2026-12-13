@@ -1,0 +1,37 @@
+name: PowerPoint Studio
+
+on:
+  push:
+    paths:
+      - "PowerPointStudio/**"
+      - ".github/workflows/powerpoint-studio.yml"
+  pull_request:
+    paths:
+      - "PowerPointStudio/**"
+      - ".github/workflows/powerpoint-studio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PowerPointStudio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Generate and validate PPTX
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powerpoint-studio-showcase
+          path: PowerPointStudio/dist/showcase.pptx
+          if-no-files-found: error
+          retention-days: 14
