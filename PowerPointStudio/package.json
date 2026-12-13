@@ -1,18 +1,21 @@
 {
   "name": "powerpoint-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Zero-cost, reproducible PowerPoint generation and QA pipeline.",
+  "description": "Data-driven, editable PowerPoint authoring engine with validation and rendering QA.",
   "scripts": {
     "build": "node src/generate.mjs",
+    "build:example": "node src/build-deck.mjs examples/demo.json dist/demo.pptx",
     "validate": "node scripts/validate.mjs dist/showcase.pptx",
-    "test": "npm run build && npm run validate && npm run render-check",
-    "render-check": "node scripts/render-check.mjs"
+    "test": "npm run build && npm run validate && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run render-check",
+    "render-check": "node scripts/render-check.mjs dist/showcase.pptx",
+    "render:demo": "node scripts/render-check.mjs dist/demo.pptx"
   },
   "dependencies": {
     "jszip": "^3.10.1",
-    "pptxgenjs": "^4.0.1"
+    "pptxgenjs": "^4.0.1",
+    "ajv": "^8.17.1"
   },
   "engines": {
     "node": ">=20"
