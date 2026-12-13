@@ -5,8 +5,8 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 ## Included capabilities
 
 - PptxGenJS-powered editable text, shapes and native PowerPoint charts.
-- JSON-driven authoring engine with 14 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `closing`.
-- Eight visual themes: `midnight`, `light`, `editorial`, `neon`, `obsidian`, `crimson`, `aurora`, `paper`.
+- JSON-driven authoring engine with 18 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `hero-image`, `image-text`, `process`, `table`, `closing`.
+- Eight visual themes: `midnight`, `light`, `editorial`, `neon`, `obsidian`, `crimson`, `aurora`, `paper`. Six art-direction presets: `cinematic`, `editorial`, `swiss`, `brutalist`, `minimal`, `data-story`.
 - Per-slide native fade, push and wipe transitions.
 - Speaker notes; local photos or direct HTTPS image URLs, with crop/contain positioning, alt text, captions and source credits.
 - Dedicated video slides with embedded local MP4/M4V/MOV/MPG files, plus YouTube embed links for Microsoft 365.
@@ -65,7 +65,7 @@ Direct HTTPS image URLs are downloaded during generation and embedded into the P
 
 ## Quality gates
 
-1. `scripts/preflight.mjs` checks slide count, canvas bounds, chart data, layout requirements and likely text-density problems. Run `npm run preflight`.
+1. `scripts/preflight.mjs` checks slide count, canvas bounds, chart data, layout requirements and likely text-density problems. `scripts/layout-audit.mjs` inspects generated PPTX object geometry and flags objects outside the slide canvas plus extreme text-density risks. Run `npm test` for the full gate.
 2. JSON Schema validation rejects unsupported slide data. The PPTX package validator checks core Office parts, slide XML, relationships, and 16:9 dimensions.
 3. CI opens each generated deck in LibreOffice and exports PDF and per-slide PNG files.
 4. The render test checks that the PDF page count and PNG count match the slide count.
