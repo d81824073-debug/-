@@ -5,6 +5,7 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 ## Included capabilities
 
 - PptxGenJS-powered editable text, shapes and native PowerPoint charts.
+- Hardened HTTPS image ingestion with public-address DNS checks, redirect-by-redirect validation, strict content types and streamed 20 MB limits.
 - JSON-driven authoring engine with 18 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `hero-image`, `image-text`, `process`, `table`, `closing`.
 - Eight visual themes: `midnight`, `light`, `editorial`, `neon`, `obsidian`, `crimson`, `aurora`, `paper`. Six art-direction presets: `cinematic`, `editorial`, `swiss`, `brutalist`, `minimal`, `data-story`.
 - Per-slide native fade, push and wipe transitions.
@@ -61,7 +62,7 @@ Or for a YouTube embed:
 }
 ```
 
-Direct HTTPS image URLs are downloaded during generation and embedded into the PPTX (20 MB per-image limit; JPEG, PNG, GIF, WebP and TIFF content types). Use stable direct image-file URLs, not search-result or webpage URLs. Include creator/license information in `imageCredit` and ensure you have rights to reuse the media.
+Direct HTTPS image URLs are downloaded during generation and embedded into the PPTX (20 MB per-image limit; JPEG, PNG, GIF, WebP and TIFF content types). Downloads reject private/non-public IP destinations, revalidate every redirect, and enforce the byte limit while streaming. Use stable direct image-file URLs, not search-result or webpage URLs. Include creator/license information in `imageCredit` and ensure you have rights to reuse the media.
 
 ## Quality gates
 
