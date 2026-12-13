@@ -1,0 +1,133 @@
+import fs from "node:fs";
+import path from "node:path";
+import pptxgen from "pptxgenjs";
+import Ajv from "ajv";
+
+const ROOT = process.cwd();
+const schema = JSON.parse(fs.readFileSync(new URL("../schemas/deck.schema.json", import.meta.url), "utf8"));
+const ajv = new Ajv({ allErrors: true, strict: false });
+const validate = ajv.compile(schema);
+const inputFile = process.argv[2];
+const outputFile = process.argv[3] || "dist/custom.pptx";
+if (!inputFile) throw new Error("Usage: node src/build-deck.mjs <deck.json> [output.pptx]");
+const inputPath = path.resolve(inputFile);
+const deck = JSON.parse(fs.readFileSync(inputPath, "utf8"));
+if (!validate(deck)) {
+  console.error(ajv.errorsText(validate.errors, { separator: "\n" }));
+  process.exit(1);
+}
+const base = path.dirname(inputPath);
+const themes = {
+ midnight: { bg:"0A0D14", panel:"151D2B", panel2:"1B2638", fg:"F5F7FB", muted:"A7B2C5", accent:"62E6D5", accent2:"7C9BFF", line:"2A3549" },
+ light: { bg:"F4F5F7", panel:"FFFFFF", panel2:"E8ECF2", fg:"18202B", muted:"5F6B7A", accent:"087F78", accent2:"3456A4", line:"D7DEE8" },
+ editorial: { bg:"F5F0E7", panel:"EAE2D5", panel2:"E1D5C4", fg:"201C18", muted:"71665B", accent:"A94F32", accent2:"425E59", line:"D5C8B7" },
+ neon: { bg:"080912", panel:"15152A", panel2:"20203B", fg:"FAF8FF", muted:"B6B1D0", accent:"C5FF4A", accent2:"B18CFF", line:"34314F" }
+};
+const C = themes[deck.theme || "midnight"];
+const pptx = new pptxgen();
+pptx.layout = "LAYOUT_WIDE";
+pptx.author = deck.author || "PowerPoint Studio";
+pptx.subject = deck.subject || deck.title;
+pptx.title = deck.title;
+pptx.lang = deck.language || "ru-RU";
+pptx.theme = { headFontFace:"Aptos Display", bodyFontFace:"Aptos", lang:pptx.lang };
+pptx.defineSlideMaster({
+ title:"MASTER", background:{color:C.bg},
+ objects:[
+  {line:{x:.62,y:7.08,w:12.08,h:0,line:{color:C.line,width:.7}}},
+  {text:{text:"POWERPOINT STUDIO",options:{x:.65,y:7.16,w:3.1,h:.16,fontFace:"Aptos",fontSize:7,color:C.muted,charSpacing:1.5,margin:0}}},
+  {text:{text:"DESIGNED TO COMMUNICATE",options:{x:9.55,y:7.16,w:3.05,h:.16,fontFace:"Aptos",fontSize:7,color:C.muted,align:"right",charSpacing:1.1,margin:0}}}
+ ],
+ slideNumber:{x:12.68,y:7.14,color:C.muted,fontFace:"Aptos",fontSize:7}
+});
+const W=13.333;
+const tx=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,margin:0,breakLine:false,fit:"shrink",fontFace:"Aptos",fontSize:14,color:C.fg,valign:"mid",...o});
+const shape=(s,x,y,w,h,fill=C.panel,line=C.line)=>s.addShape(pptx.ShapeType.roundRect,{x,y,w,h,rectRadius:.16,radius:.16,line:{color:line,width:.8},fill:{color:fill}});
+const tag=(s,t,x=.72,y=.55)=>tx(s,(t||"").toUpperCase(),x,y,8,.2,{fontSize:8,bold:true,charSpacing:2,color:C.accent});
+const heading=(s,t,x=.72,y=1.0,w=11.8)=>tx(s,t,x,y,w,.78,{fontFace:"Aptos Display",fontSize:28,bold:true,charSpacing:-.6});
+const sub=(s,t,x=.75,y=1.86,w=10.9)=>tx(s,t,x,y,w,.5,{fontSize:12,color:C.muted,valign:"top"});
+const addNotes=(s,n)=>{if(n && typeof s.addNotes==="function") s.addNotes(n);};
+const slide=()=>pptx.addSlide("MASTER");
+const contentY=2.55;
+
+for (let i=0;i<deck.slides.length;i++) {
+ const d=deck.slides[i], s=slide();
+ switch(d.type) {
+  case "cover":
+   tag(s,d.eyebrow||"A POWERFUL PRESENTATION",.82,.8);
+   tx(s,d.title||deck.title,.82,2.0,8.5,1.65,{fontFace:"Aptos Display",fontSize:36,bold:true,charSpacing:-1.0,valign:"mid"});
+   if(d.subtitle) tx(s,d.subtitle,.86,4.0,7.3,.8,{fontSize:16,color:C.muted,valign:"top"});
+   shape(s,9.55,1.55,2.7,3.8,C.panel);
+   tag(s,"THE BIG IDEA",9.88,1.9);
+   tx(s,String(i+1).padStart(2,"0"),9.88,2.45,1.8,.9,{fontFace:"Aptos Display",fontSize:50,bold:true,color:C.accent});
+   tx(s,"CLARITY  /  STORY\nDEPTH  /  IMPACT",9.9,3.75,2.0,.8,{fontSize:10,bold:true,color:C.muted,charSpacing:1.1});
+   break;
+  case "section":
+   tag(s,d.eyebrow||"CHAPTER");
+   tx(s,d.title||"",.75,2.1,10.8,1.25,{fontFace:"Aptos Display",fontSize:38,bold:true,charSpacing:-.8});
+   if(d.subtitle) tx(s,d.subtitle,.78,3.65,8.5,.7,{fontSize:16,color:C.muted});
+   break;
+  case "bullets":
+   tag(s,d.eyebrow||"KEY POINTS"); heading(s,d.title||"Ключевые тезисы"); if(d.subtitle) sub(s,d.subtitle);
+   (d.items||[]).slice(0,6).forEach((v,j)=>{
+    const y=contentY+j*.67;
+    s.addShape(pptx.ShapeType.ellipse,{x:.82,y:y+.08,w:.18,h:.18,line:{color:C.accent,transparency:100},fill:{color:C.accent}});
+    tx(s,v,1.2,y,10.8,.42,{fontSize:16,bold:j===0});
+   }); break;
+  case "split":
+   tag(s,d.eyebrow||"TWO PERSPECTIVES"); heading(s,d.title||"Две стороны одной идеи");
+   shape(s,.75,2.2,5.75,3.85); shape(s,6.83,2.2,5.75,3.85);
+   tag(s,d.leftTitle||"01",1.08,2.55); tx(s,d.leftBody||"",1.08,3.0,5.0,2.3,{fontSize:18,valign:"top"});
+   tag(s,d.rightTitle||"02",7.16,2.55); tx(s,d.rightBody||"",7.16,3.0,5.0,2.3,{fontSize:18,valign:"top"});
+   break;
+  case "quote":
+   tag(s,d.eyebrow||"PERSPECTIVE");
+   tx(s,"“",.75,1.45,1.2,1.0,{fontFace:"Georgia",fontSize:68,color:C.accent});
+   tx(s,d.quote||"",1.05,2.25,10.7,2.0,{fontFace:"Aptos Display",fontSize:27,bold:true,valign:"mid"});
+   if(d.attribution) tx(s,d.attribution,1.1,4.75,8,.4,{fontSize:12,color:C.muted});
+   break;
+  case "stats":
+   tag(s,d.eyebrow||"AT A GLANCE"); heading(s,d.title||"В цифрах");
+   const stats=(d.stats||[]).slice(0,4), sw=11.9/Math.max(stats.length,1);
+   stats.forEach((v,j)=>{const x=.72+j*sw;shape(s,x,2.5,sw-.18,2.65);tx(s,v.value,x+.25,2.9,sw-.65,.75,{fontFace:"Aptos Display",fontSize:30,bold:true,color:C.accent});tx(s,v.label,x+.25,3.85,sw-.65,.55,{fontSize:13,bold:true});if(v.detail)tx(s,v.detail,x+.25,4.45,sw-.65,.45,{fontSize:9,color:C.muted});});
+   break;
+  case "chart":
+   tag(s,d.eyebrow||"DATA STORY"); heading(s,d.title||"Что показывают данные");
+   if(!d.chart || d.chart.labels.length!==d.chart.values.length) throw new Error("Slide "+(i+1)+": chart labels and values must have the same length.");
+   shape(s,.75,2.1,11.8,4.2);
+   s.addChart(pptx.ChartType.bar,[{name:d.chart.seriesName||"Значение",labels:d.chart.labels,values:d.chart.values}],{
+    x:1.05,y:2.45,w:11.2,h:3.45,showLegend:false,showTitle:false,showValue:true,
+    catAxisLabelColor:C.muted,catAxisLabelFontFace:"Aptos",catAxisLabelFontSize:10,
+    valAxisLabelColor:C.muted,valAxisLabelFontSize:8,valAxisMinVal:0,
+    chartColors:[C.accent],showBorder:false,showValAxis:true,showCatAxis:true,
+    showMajorGridLine:true,valGridLine:{color:C.line,width:1},
+    dataLabelPosition:"outEnd",dataLabelColor:C.fg,dataLabelFormatCode:"0"
+   }); break;
+  case "timeline":
+   tag(s,d.eyebrow||"ROADMAP"); heading(s,d.title||"Путь к результату");
+   const steps=(d.steps||[]).slice(0,5), gap=11.6/Math.max(steps.length,1);
+   s.addShape(pptx.ShapeType.line,{x:.9,y:3.05,w:11.4,h:0,line:{color:C.line,width:2}});
+   steps.forEach((v,j)=>{const x=.82+j*gap;s.addShape(pptx.ShapeType.ellipse,{x:x+.1,y:2.83,w:.42,h:.42,line:{color:C.bg,width:2},fill:{color:j%2?C.accent2:C.accent}});tag(s,String(j+1).padStart(2,"0"),x,2.2);tx(s,v.title,x,3.65,gap-.2,.55,{fontSize:14,bold:true});if(v.body)tx(s,v.body,x,4.28,gap-.3,1.0,{fontSize:10,color:C.muted,valign:"top"});});
+   break;
+  case "image": {
+   tag(s,d.eyebrow||"VISUAL STORY"); heading(s,d.title||"Визуальный акцент");
+   if(!d.image) throw new Error("Slide "+(i+1)+": image path is required.");
+   const imagePath=path.resolve(base,d.image);
+   if(!fs.existsSync(imagePath)) throw new Error("Slide "+(i+1)+": image not found: "+imagePath);
+   s.addImage({path:imagePath,x:.82,y:2.1,w:11.65,h:4.15});
+   if(d.imageCaption) tx(s,d.imageCaption,.86,6.32,11,.3,{fontSize:9,color:C.muted});
+   break;
+  }
+  case "closing":
+   tag(s,d.eyebrow||"THANK YOU",.82,.85);
+   tx(s,d.title||"Спасибо за внимание",.82,2.05,10.6,1.5,{fontFace:"Aptos Display",fontSize:38,bold:true,charSpacing:-.8});
+   if(d.subtitle) tx(s,d.subtitle,.86,4.0,8.7,.65,{fontSize:16,color:C.muted});
+   break;
+  default: throw new Error("Unsupported slide type: "+d.type);
+ }
+ addNotes(s,d.notes);
+}
+const out=path.resolve(outputFile);
+fs.mkdirSync(path.dirname(out),{recursive:true});
+await pptx.writeFile({fileName:out});
+console.log("Created "+out+" ("+deck.slides.length+" slides)");
