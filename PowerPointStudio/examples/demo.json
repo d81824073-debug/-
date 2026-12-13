@@ -123,6 +123,23 @@
       "transition": "push"
     },
     {
+      "type": "image",
+      "eyebrow": "08 / REAL-WORLD PHOTO",
+      "title": "Инженерия Формулы 1 в деталях",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4d/BMW_Formula_1_race_car.jpg",
+      "fit": "cover",
+      "imageCaption": "BMW Sauber F1.06 — экспозиция автоспорта",
+      "imageCredit": "Mark Fosh, Wikimedia Commons, CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/",
+      "alt": "Фотография болида BMW Sauber Formula 1"
+    },
+    {
+      "type": "video",
+      "eyebrow": "09 / VIDEO",
+      "title": "Видео внутри презентации",
+      "videoUrl": "https://www.youtube.com/embed/Dph6ynRVyUc",
+      "videoCaption": "Демонстрационный YouTube embed; для автономного воспроизведения используйте локальный MP4-файл."
+    },
+    {
       "type": "closing",
       "eyebrow": "END OF PRESENTATION",
       "title": "Спасибо за внимание.",
