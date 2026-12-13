@@ -8,7 +8,8 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 - JSON-driven authoring engine with 10 slide layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `closing`.
 - Four visual themes: `midnight`, `light`, `editorial`, `neon`.
 - Per-slide native fade, push and wipe transitions.
-- Speaker notes and local image placement.
+- Speaker notes; local photos or direct HTTPS image URLs, with crop/contain positioning, alt text, captions and source credits.
+- Dedicated video slides with embedded local MP4/M4V/MOV/MPG files, plus YouTube embed links for Microsoft 365.
 - Structural PPTX validation and LibreOffice/Poppler rendering checks.
 - GitHub Actions build that publishes PPTX, PDF and PNG artifacts.
 - A five-slide showcase plus a nine-slide Formula 1 sample.
@@ -31,7 +32,30 @@ Copy `examples/demo.json`, edit its text and data, then run:
 node src/build-deck.mjs examples/demo.json dist/my-presentation.pptx
 ```
 
-The JSON structure is defined in `schemas/deck.schema.json`. Each slide may include `notes` and `transition`. The `image` layout accepts a local image path relative to the JSON file.
+The JSON structure is defined in `schemas/deck.schema.json`. Each slide may include `notes` and `transition`. The `image` layout accepts a local image path relative to the JSON file or a direct HTTPS image URL. It supports `x`, `y`, `w`, `h`, `fit` (`cover`/`contain`), `alt`, `imageCaption`, and `imageCredit`.
+
+The `video` layout accepts either a local video file (`video`, embedded into the PPTX) or a YouTube embed URL (`videoUrl`, online playback in supported Microsoft 365 versions). Use MP4/H.264 for the broadest compatibility. Example:
+
+```json
+{
+  "type": "video",
+  "title": "Race highlights",
+  "video": "media/race-highlights.mp4",
+  "videoCaption": "Race highlights — licensed footage"
+}
+```
+
+Or for a YouTube embed:
+
+```json
+{
+  "type": "video",
+  "title": "Onboard lap",
+  "videoUrl": "https://www.youtube.com/embed/VIDEO_ID"
+}
+```
+
+Direct image URLs are fetched by PowerPoint Studio during generation and stored in the deck; use stable image-file URLs (not search-result or webpage URLs). Include creator/license information in `imageCredit` and ensure you have rights to reuse the media.
 
 ## Quality gates
 
@@ -48,8 +72,9 @@ The project pins an override for the transitive `image-size` package to a patche
 ## Limits
 
 - Per-object entrance animations and motion paths are not implemented; only slide-level transitions are supported.
-- Embedded video authoring and automatic web image search/import are not yet included.
-- Local images must be supplied by the user and must have appropriate usage rights.
+- The generator accepts image URLs but does not provide an in-app image search browser; choose a direct image URL and record its license/creator.
+- Embedded local video playback depends on the viewer's PowerPoint version and installed codecs; online YouTube embeds require Microsoft 365/Office 365 and internet access.
+- Local images/videos must be supplied by the user and must have appropriate usage rights.
 - LibreOffice rendering is a strong smoke test, not a guarantee of identical Microsoft PowerPoint rendering.
 - No paid API key is required for the current generator or CI pipeline.
 
