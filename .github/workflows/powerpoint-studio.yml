@@ -43,7 +43,7 @@ jobs:
         with:
           name: powerpoint-studio-visual-preview
           path: |
-            PowerPointStudio/dist/render/showcase.pdf
-            PowerPointStudio/dist/render/slide-*.png
+            PowerPointStudio/dist/render/*.pdf
+            PowerPointStudio/dist/render/*-slide-*.png
           if-no-files-found: error
           retention-days: 14
