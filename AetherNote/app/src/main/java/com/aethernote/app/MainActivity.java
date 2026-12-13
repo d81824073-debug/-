@@ -1,151 +1,40 @@
 package com.aethernote.app;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.*;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.util.ArrayList;
+import android.app.*;import android.os.*;import android.content.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.net.Uri;import android.speech.RecognizerIntent;import android.view.*;import android.view.inputmethod.InputMethodManager;import android.widget.*;import android.text.*;import org.json.*;import java.util.*;import java.io.*;import java.text.DateFormat;
 
 public class MainActivity extends Activity {
-    private final ArrayList<Note> notes = new ArrayList<>();
-    private SharedPreferences store;
-    private LinearLayout list;
-    private EditText titleInput, bodyInput, searchInput;
-    private int editing = -1;
-    private final int bg = Color.rgb(11,16,32), panel = Color.rgb(23,31,53);
-    private final int accent = Color.rgb(126,119,255), ink = Color.rgb(235,239,255), muted = Color.rgb(151,163,190);
-
-    static class Note {
-        String title, body;
-        Note(String t, String b) { title=t; body=b; }
-    }
-
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
-        store = getSharedPreferences("aether_notes", MODE_PRIVATE);
-        load();
-        render();
-    }
-
-    private GradientDrawable shape(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color); d.setCornerRadius(radius); return d;
-    }
-    private TextView text(String value, int size, int color, boolean bold) {
-        TextView v = new TextView(this); v.setText(value); v.setTextSize(size); v.setTextColor(color);
-        if (bold) v.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        return v;
-    }
-    private LinearLayout column() {
-        LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l;
-    }
-    private LinearLayout.LayoutParams lp(int w, int h) {
-        return new LinearLayout.LayoutParams(w, h);
-    }
-    private void pad(View v, int all) { v.setPadding(all, all, all, all); }
-    private EditText field(String hint, int minLines) {
-        EditText e = new EditText(this); e.setHint(hint); e.setTextColor(ink); e.setHintTextColor(muted);
-        e.setTextSize(15); e.setMinLines(minLines); e.setPadding(16,12,16,12);
-        e.setBackground(shape(panel, 18)); e.setGravity(Gravity.TOP);
-        return e;
-    }
-    private Button button(String label) {
-        Button b = new Button(this); b.setText(label); b.setTextColor(Color.WHITE);
-        b.setAllCaps(false); b.setTextSize(14); b.setBackground(shape(accent, 18)); return b;
-    }
-
-    private void render() {
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout page = column(); page.setPadding(20,24,20,28); page.setBackgroundColor(bg);
-        scroll.addView(page);
-        TextView brand = text("AETHERNOTE  ·  YOUR SECOND BRAIN", 11, accent, true);
-        page.addView(brand);
-        TextView heading = text("Мысли обретают форму.", 27, ink, true);
-        LinearLayout.LayoutParams hp = lp(-1,-2); hp.topMargin=12; page.addView(heading,hp);
-        TextView subtitle = text("Личные заметки. Локально и приватно.", 14, muted, false);
-        LinearLayout.LayoutParams sp=lp(-1,-2); sp.topMargin=5; page.addView(subtitle,sp);
-
-        titleInput = field("Название заметки",1);
-        LinearLayout.LayoutParams fp=lp(-1,-2); fp.topMargin=22; page.addView(titleInput,fp);
-        bodyInput = field("Запиши идею, план или важную мысль…",5);
-        fp=lp(-1,-2); fp.topMargin=10; page.addView(bodyInput,fp);
-
-        LinearLayout actions = new LinearLayout(this); actions.setOrientation(LinearLayout.HORIZONTAL);
-        Button save=button("Сохранить"); actions.addView(save,new LinearLayout.LayoutParams(0,52,1));
-        Button fresh=button("Новая"); LinearLayout.LayoutParams freshP=new LinearLayout.LayoutParams(0,52,1); freshP.leftMargin=10; actions.addView(fresh,freshP);
-        fp=lp(-1,-2); fp.topMargin=12; page.addView(actions,fp);
-        save.setOnClickListener(v -> saveCurrent());
-        fresh.setOnClickListener(v -> clearEditor());
-
-        TextView section=text("ТВОИ ЗАМЕТКИ",12,muted,true);
-        fp=lp(-1,-2); fp.topMargin=28; page.addView(section,fp);
-        searchInput=field("Поиск по заметкам…",1);
-        fp=lp(-1,-2); fp.topMargin=10; page.addView(searchInput,fp);
-        list=column(); fp=lp(-1,-2); fp.topMargin=10; page.addView(list,fp);
-        searchInput.addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(CharSequence s,int st,int c,int a) {}
-            public void onTextChanged(CharSequence s,int st,int before,int count) { drawNotes(s.toString()); }
-            public void afterTextChanged(android.text.Editable e) {}
-        });
-        drawNotes("");
-        setContentView(scroll);
-    }
-
-    private void drawNotes(String query) {
-        if (list==null) return;
-        list.removeAllViews();
-        int shown=0;
-        for (int i=notes.size()-1;i>=0;i--) {
-            final int index=i; Note n=notes.get(i);
-            String hay=(n.title+" "+n.body).toLowerCase();
-            if (!hay.contains(query.toLowerCase())) continue;
-            LinearLayout card=column(); card.setPadding(16,14,16,12); card.setBackground(shape(panel,18));
-            LinearLayout.LayoutParams cp=lp(-1,-2); cp.bottomMargin=9; list.addView(card,cp);
-            TextView t=text(n.title.isEmpty()?"Без названия":n.title,16,ink,true); card.addView(t);
-            TextView body=text(n.body,13,muted,false); body.setMaxLines(3);
-            LinearLayout.LayoutParams bp=lp(-1,-2); bp.topMargin=5; card.addView(body,bp);
-            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-            TextView edit=text("ОТКРЫТЬ",11,accent,true); row.addView(edit);
-            TextView del=text("   УДАЛИТЬ",11,Color.rgb(255,130,145),true); row.addView(del);
-            LinearLayout.LayoutParams rp=lp(-1,-2); rp.topMargin=9; card.addView(row,rp);
-            edit.setOnClickListener(v -> { editing=index; titleInput.setText(n.title); bodyInput.setText(n.body); titleInput.requestFocus(); });
-            del.setOnClickListener(v -> { notes.remove(index); persist(); drawNotes(searchInput.getText().toString()); if(editing==index) clearEditor(); });
-            shown++;
-        }
-        if(shown==0) {
-            TextView empty=text(notes.isEmpty()?"Пока пусто. Создай первую заметку выше.":"Ничего не найдено.",13,muted,false);
-            empty.setPadding(4,18,4,18); list.addView(empty);
-        }
-    }
-
-    private void saveCurrent() {
-        String t=titleInput.getText().toString().trim(), b=bodyInput.getText().toString().trim();
-        if(t.isEmpty() && b.isEmpty()) { Toast.makeText(this,"Добавь текст заметки",Toast.LENGTH_SHORT).show(); return; }
-        if(editing>=0 && editing<notes.size()) notes.set(editing,new Note(t,b));
-        else notes.add(new Note(t,b));
-        persist(); clearEditor(); drawNotes(searchInput.getText().toString());
-        Toast.makeText(this,"Заметка сохранена на устройстве",Toast.LENGTH_SHORT).show();
-    }
-    private void clearEditor() { editing=-1; titleInput.setText(""); bodyInput.setText(""); }
-    private void persist() {
-        JSONArray a=new JSONArray();
-        try { for(Note n:notes) { JSONObject o=new JSONObject(); o.put("title",n.title); o.put("body",n.body); a.put(o); } }
-        catch(Exception ignored) {}
-        store.edit().putString("notes",a.toString()).apply();
-    }
-    private void load() {
-        try {
-            JSONArray a=new JSONArray(store.getString("notes","[]"));
-            for(int i=0;i<a.length();i++) { JSONObject o=a.getJSONObject(i); notes.add(new Note(o.optString("title"),o.optString("body"))); }
-        } catch(Exception ignored) {}
-    }
+ static class Note {String id=UUID.randomUUID().toString(),title,body;ArrayList<String> tags=new ArrayList<>(),versions=new ArrayList<>();long created=System.currentTimeMillis(),updated=created;boolean pinned;Note(String t,String b){title=t;body=b;}}
+ final ArrayList<Note> notes=new ArrayList<>();final Handler handler=new Handler();SharedPreferences prefs;LinearLayout root,content;EditText titleEdit,bodyEdit;TextView timerLabel;Note editing;String screen="notes",query="";boolean paper=false,running=false;int seconds=1500,bg=0xff0b1020,panel=0xff171f35,ink=0xffedf0ff,muted=0xff9aa7c2,accent=0xff8878ff;Runnable tick;
+ static final int EXPORT=41,IMPORT=42,VOICE=43;
+ @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("aether",0);load();theme();home();}
+ int dp(float x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
+ void theme(){if(paper){bg=0xfff4efe6;panel=0xfffffbf4;ink=0xff302c28;muted=0xff83796d;accent=0xff886bce;}else{bg=0xff0b1020;panel=0xff171f35;ink=0xffedf0ff;muted=0xff9aa7c2;accent=0xff8878ff;}getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);}
+ GradientDrawable shape(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d;}
+ TextView text(String s,int z,int c,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);if(b)t.setTypeface(null,Typeface.BOLD);return t;}
+ LinearLayout col(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);return x;}LinearLayout row(){LinearLayout x=new LinearLayout(this);x.setGravity(Gravity.CENTER_VERTICAL);return x;}
+ LinearLayout.LayoutParams lp(int w,int h){return new LinearLayout.LayoutParams(w<0?w:dp(w),h<0?h:dp(h));}
+ void gap(LinearLayout x,int h){x.addView(new View(this),lp(1,h));}
+ Button button(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(-1);b.setTextSize(13);b.setBackground(shape(accent,14));return b;}
+ EditText field(String s,int lines){EditText e=new EditText(this);e.setHint(s);e.setTextColor(ink);e.setHintTextColor(muted);e.setTextSize(15);e.setMinLines(lines);e.setGravity(Gravity.TOP);e.setPadding(dp(13),dp(11),dp(13),dp(11));e.setBackground(shape(panel,14));e.setInputType(1|(lines>1?0x20000:0));return e;}
+ void base(String title){root=col();root.setBackgroundColor(bg);root.setPadding(dp(18),dp(20),dp(18),dp(12));ScrollView sc=new ScrollView(this);content=col();sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));content.addView(text("AETHERNOTE · SECOND BRAIN",11,accent,true));TextView h=text(title,26,ink,true);LinearLayout.LayoutParams hp=lp(-1,-2);hp.topMargin=dp(8);content.addView(h,hp);LinearLayout nav=row();String[][] tabs={{"✎","Заметки","notes"},{"◎","Граф","graph"},{"▦","Холст","canvas"},{"◇","Карточки","cards"},{"◷","Фокус","focus"},{"⚙","Ещё","more"}};for(String[] a:tabs){TextView t=text(a[0]+"\n"+a[1],10,screen.equals(a[2])?accent:muted,true);t.setGravity(17);nav.addView(t,new LinearLayout.LayoutParams(0,dp(48),1));t.setOnClickListener(v->go(a[2]));}root.addView(nav,lp(-1,50));setContentView(root);}
+ void go(String s){screen=s;if(s.equals("notes"))home();else if(s.equals("graph"))graph();else if(s.equals("canvas"))canvas();else if(s.equals("cards"))cards();else if(s.equals("focus"))focus();else more();}
+ void home(){screen="notes";editing=null;bodyEdit=null;base("Мысли обретают форму.");content.addView(text("Личные заметки. Всё хранится локально на устройстве.",13,muted,false));gap(content,12);LinearLayout r=row();Button add=button("＋ Новая заметка"),voice=button("🎙 Голос");r.addView(add,new LinearLayout.LayoutParams(0,dp(48),1));LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(0,dp(48),1);q.leftMargin=dp(8);r.addView(voice,q);content.addView(r);add.setOnClickListener(v->edit(null));voice.setOnClickListener(v->voice());EditText search=field("Поиск по заметкам и тегам…",1);gap(content,10);content.addView(search);LinearLayout list=col();list.setTag("list");content.addView(list);search.setText(query);search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){query=s.toString();draw();}public void afterTextChanged(Editable e){}});draw();}
+ String tags(Note n){return String.join(", ",n.tags);}
+ void draw(){LinearLayout list=(LinearLayout)content.findViewWithTag("list");if(list==null)return;list.removeAllViews();ArrayList<Note> sorted=new ArrayList<>(notes);Collections.sort(sorted,(a,b)->a.pinned!=b.pinned?(a.pinned?-1:1):Long.compare(b.updated,a.updated));int shown=0;for(Note n:sorted){if(!(n.title+" "+n.body+" "+tags(n)).toLowerCase().contains(query.toLowerCase()))continue;shown++;LinearLayout c=col();c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(panel,16));LinearLayout.LayoutParams p=lp(-1,-2);p.topMargin=dp(8);list.addView(c,p);LinearLayout r=row();TextView name=text((n.pinned?"★ ":"")+n.title,16,ink,true);r.addView(name,new LinearLayout.LayoutParams(0,-2,1));TextView pin=text(n.pinned?"★":"☆",20,accent,true);r.addView(pin);c.addView(r);pin.setOnClickListener(v->{n.pinned=!n.pinned;save();draw();});TextView preview=text(n.body.replaceAll("[#>*_]","").replaceAll("\\s+"," "),13,muted,false);preview.setMaxLines(3);c.addView(preview);if(!n.tags.isEmpty())c.addView(text("#"+tags(n).replace(", ","   #"),11,accent,false));LinearLayout actions=row();TextView date=text(DateFormat.getDateInstance().format(new Date(n.updated)),10,muted,false);actions.addView(date,new LinearLayout.LayoutParams(0,-2,1));TextView open=text("ОТКРЫТЬ  ·  ",11,accent,true),del=text("УДАЛИТЬ",11,0xffff8292,true);actions.addView(open);actions.addView(del);gap(c,7);c.addView(actions);open.setOnClickListener(v->edit(n));del.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Удалить заметку?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{notes.remove(n);save();draw();}).show());}if(shown==0)list.addView(text("Пока нет заметок или ничего не найдено.",13,muted,false));}
+ void edit(Note n){editing=n;screen="notes";base(n==null?"Новая заметка":"Редактирование");titleEdit=field("Название заметки",1);bodyEdit=field("Текст · Markdown поддерживается",9);gap(content,10);content.addView(titleEdit);gap(content,8);content.addView(bodyEdit);if(n!=null){titleEdit.setText(n.title);bodyEdit.setText(n.body);}EditText tag=field("Теги через запятую",1);if(n!=null)tag.setText(tags(n));gap(content,8);content.addView(tag);gap(content,8);LinearLayout r=row();Button save=button("Сохранить"),mic=button("🎙 Ввод"),back=button("Назад");r.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));for(Button b:new Button[]{mic,back}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);p.leftMargin=dp(6);r.addView(b,p);}content.addView(r);save.setOnClickListener(v->{String t=titleEdit.getText().toString().trim(),body=bodyEdit.getText().toString();if(t.isEmpty()&&body.trim().isEmpty()){toast("Добавьте текст");return;}if(editing==null){editing=new Note(t,body);notes.add(editing);}else{if(!editing.body.equals(body))editing.versions.add(editing.body);editing.title=t;editing.body=body;}editing.tags.clear();for(String x:tag.getText().toString().split(","))if(!x.trim().isEmpty())editing.tags.add(x.trim());editing.updated=System.currentTimeMillis();save();home();toast("Сохранено локально");});mic.setOnClickListener(v->voice());back.setOnClickListener(v->home());if(n!=null){gap(content,16);Button ai=button("✦ Локальный Co-pilot");content.addView(ai);ai.setOnClickListener(v->ai(n));Button hist=button("История версий · "+n.versions.size());gap(content,8);content.addView(hist);hist.setOnClickListener(v->history(n));}}
+ void ai(Note n){String[] choices={"Саммари","Предложить теги","Извлечь задачи","Найти связанные заметки"};new AlertDialog.Builder(this).setTitle("Локальный AI Co-pilot").setItems(choices,(d,w)->{StringBuilder out=new StringBuilder();if(w==0){for(String s:n.body.split("[.!?\\n]"))if(s.trim().length()>25&&out.length()<450)out.append("• ").append(s.trim()).append("\n");if(out.length()==0)out.append("Добавьте больше текста для саммари.");}if(w==1){LinkedHashSet<String> found=new LinkedHashSet<>();java.util.regex.Matcher m=java.util.regex.Pattern.compile("[А-Яа-яЁёA-Za-z]{5,}").matcher(n.title+" "+n.body);while(m.find()&&found.size()<6)found.add(m.group().toLowerCase());out.append("Теги: ").append(found);}if(w==2){java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?m)^- \\[ \\] (.+)$").matcher(n.body);while(m.find())out.append("☐ ").append(m.group(1)).append("\n");if(out.length()==0)out.append("Открытых задач нет.");}if(w==3){for(Note x:notes)if(x!=n&&(n.body.contains("[["+x.title+"]]")||x.body.contains("[["+n.title+"]]")))out.append("• ").append(x.title).append("\n");if(out.length()==0)out.append("Связей [[...]] не найдено.");}new AlertDialog.Builder(this).setTitle(choices[w]).setMessage(out.toString()).setPositiveButton("ОК",null).show();}).show();}
+ void history(Note n){if(n.versions.isEmpty()){toast("История появится после первого изменения.");return;}String[] a=n.versions.toArray(new String[0]);new AlertDialog.Builder(this).setTitle("История версий").setItems(a,(d,i)->new AlertDialog.Builder(this).setMessage(a[i]).setNegativeButton("Закрыть",null).setPositiveButton("Восстановить",(x,w)->{n.body=a[i];save();edit(n);}).show()).show();}
+ void graph(){screen="graph";base("Neural Graph");content.addView(text("Связи по синтаксису [[Название заметки]].",13,muted,false));for(Note n:notes){LinearLayout r=row();TextView t=text("◉  "+n.title,15,ink,true);r.addView(t,new LinearLayout.LayoutParams(0,-2,1));java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\[\\[([^]]+)\\]\\]").matcher(n.body);StringBuilder refs=new StringBuilder();while(m.find()){if(refs.length()>0)refs.append(", ");refs.append(m.group(1));}r.addView(text(refs.length()==0?"0 связей":refs.toString(),11,accent,false));r.setPadding(dp(10),dp(12),dp(10),dp(12));r.setBackground(shape(panel,12));LinearLayout.LayoutParams p=lp(-1,-2);p.topMargin=dp(7);content.addView(r,p);r.setOnClickListener(v->edit(n));}}
+ void canvas(){screen="canvas";base("Spatial Canvas");content.addView(text("Карта идей. Карточки сгруппированы по заметкам.",13,muted,false));Button add=button("＋ Добавить карточку");gap(content,10);content.addView(add);add.setOnClickListener(v->edit(null));for(Note n:notes){LinearLayout c=col();c.setPadding(dp(14),dp(14),dp(14),dp(14));c.setBackground(shape(panel,18));LinearLayout.LayoutParams p=lp(-1,-2);p.topMargin=dp(8);p.leftMargin=dp(Math.abs(n.id.hashCode()%3)*7);content.addView(c,p);c.addView(text("✦  "+n.title,16,ink,true));TextView preview=text(n.body.replaceAll("[#>*_]","").replaceAll("\\s+"," "),12,muted,false);preview.setMaxLines(2);c.addView(preview);c.setOnClickListener(v->edit(n));}}
+ void cards(){screen="cards";base("Memory training");content.addView(text("Добавляйте строки «Вопрос :: Ответ» в любую заметку.",13,muted,false));int count=0;for(Note n:notes){java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?m)^(.{3,100}) :: (.+)$").matcher(n.body);while(m.find()){count++;String q=m.group(1),a=m.group(2);Button b=button("◇  "+q);LinearLayout.LayoutParams p=lp(-1,50);p.topMargin=dp(8);content.addView(b,p);b.setOnClickListener(v->new AlertDialog.Builder(this).setTitle(q).setMessage(a).setPositiveButton("Запомнил",null).setNegativeButton("Повторить",null).show());}}if(count==0)content.addView(text("Пример: Что такое active recall? :: Воспроизведение знаний из памяти.",13,muted,false));}
+ void focus(){screen="focus";base("Focus Studio");content.addView(text("Локальный Pomodoro-таймер · 25 минут",13,muted,false));gap(content,25);timerLabel=text(String.format(Locale.getDefault(),"%02d:%02d",seconds/60,seconds%60),48,ink,true);timerLabel.setGravity(17);content.addView(timerLabel);gap(content,18);LinearLayout r=row();Button start=button(running?"Пауза":"Старт"),reset=button("Сброс");r.addView(start,new LinearLayout.LayoutParams(0,dp(50),1));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(50),1);p.leftMargin=dp(8);r.addView(reset,p);content.addView(r);start.setOnClickListener(v->{running=!running;if(running){start.setText("Пауза");tick();}else{if(tick!=null)handler.removeCallbacks(tick);start.setText("Продолжить");}});reset.setOnClickListener(v->{running=false;if(tick!=null)handler.removeCallbacks(tick);seconds=1500;timerLabel.setText("25:00");start.setText("Старт");});}
+ void tick(){if(!running)return;if(seconds<=0){running=false;toast("Фокус-сессия завершена!");return;}seconds--;timerLabel.setText(String.format(Locale.getDefault(),"%02d:%02d",seconds/60,seconds%60));tick=()->tick();handler.postDelayed(tick,1000);}
+ void more(){screen="more";base("Настройки и данные");Button th=button(paper?"Midnight Obsidian":"Warm Paper");content.addView(th);th.setOnClickListener(v->{paper=!paper;theme();save();more();});Button ex=button("Экспорт JSON");gap(content,8);content.addView(ex);ex.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"aethernote-backup.json");startActivityForResult(i,EXPORT);});Button im=button("Импорт JSON");gap(content,8);content.addView(im);im.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT);});gap(content,18);content.addView(text("Данные остаются на устройстве. Приложение не требует интернет-разрешения и не отправляет заметки на сервер.",13,muted,false));content.addView(text("AetherNote 1.1 · Android 6.0+",11,accent,true));}
+ void voice(){try{Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");startActivityForResult(i,VOICE);}catch(Exception e){toast("Голосовой ввод недоступен");}}
+ @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null)return;try{Uri u=data.getData();if(req==VOICE){ArrayList<String>a=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);if(a!=null&&!a.isEmpty()){if(bodyEdit==null){edit(null);bodyEdit.setText(a.get(0));}else bodyEdit.append((bodyEdit.length()>0?"\n":"")+a.get(0));}}else if(req==EXPORT){try(OutputStream o=getContentResolver().openOutputStream(u)){o.write(json().toString(2).getBytes("UTF-8"));}toast("Экспорт завершён");}else if(req==IMPORT){try(InputStream in=getContentResolver().openInputStream(u)){ByteArrayOutputStream b=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))>0)b.write(buf,0,n);JSONArray a=new JSONObject(b.toString("UTF-8")).getJSONArray("notes");notes.clear();for(int i=0;i<a.length();i++)notes.add(readNote(a.getJSONObject(i)));save();home();toast("Импортировано: "+notes.size());}}}catch(Exception e){toast("Ошибка файла: "+e.getMessage());}}
+ JSONObject json(){JSONObject root=new JSONObject();JSONArray a=new JSONArray();try{for(Note n:notes){JSONObject o=new JSONObject();o.put("id",n.id);o.put("title",n.title);o.put("body",n.body);o.put("created",n.created);o.put("updated",n.updated);o.put("pinned",n.pinned);o.put("tags",new JSONArray(n.tags));o.put("versions",new JSONArray(n.versions));a.put(o);}root.put("notes",a);root.put("version",1);}catch(Exception ignored){}return root;}
+ Note readNote(JSONObject o){Note n=new Note(o.optString("title"),o.optString("body"));n.id=o.optString("id",n.id);n.created=o.optLong("created",n.created);n.updated=o.optLong("updated",n.updated);n.pinned=o.optBoolean("pinned");JSONArray a=o.optJSONArray("tags");if(a!=null)for(int i=0;i<a.length();i++)n.tags.add(a.optString(i));a=o.optJSONArray("versions");if(a!=null)for(int i=0;i<a.length();i++)n.versions.add(a.optString(i));return n;}
+ void save(){prefs.edit().putString("notes",json().toString()).putBoolean("paper",paper).apply();}
+ void load(){paper=prefs.getBoolean("paper",false);try{JSONArray a=new JSONObject(prefs.getString("notes","{}")).optJSONArray("notes");if(a!=null)for(int i=0;i<a.length();i++)notes.add(readNote(a.getJSONObject(i)));}catch(Exception ignored){}if(notes.isEmpty()){Note n=new Note("Добро пожаловать","# Ваше пространство идей\n\nСвязывайте заметки через [[ссылки]].\n\n- [ ] Записать первую мысль\n- [ ] Создать базу знаний\n\nКарточка: Что такое active recall? :: Воспроизведение знаний из памяти.");n.tags.add("старт");notes.add(n);save();}}
+ void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+ @Override public void onBackPressed(){if(!screen.equals("notes"))home();else super.onBackPressed();}
 }
