@@ -11,7 +11,7 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 - Per-slide native fade, push and wipe transitions.
 - Speaker notes; local photos or direct HTTPS image URLs, with crop/contain positioning, alt text, captions and source credits.
 - Dedicated video slides with embedded local MP4/M4V/MOV/MPG files, plus YouTube embed links for Microsoft 365.
-- Structural PPTX validation, full Open Packaging Convention relationship/media audit, geometry checks, font-aware text-overflow estimation, and LibreOffice/Poppler rendering checks.
+- Structural PPTX validation, full Open Packaging Convention relationship/media audit, geometry checks, font-aware text-overflow estimation, accessibility/readability checks (image descriptions, tiny text, and explicit color contrast), and LibreOffice/Poppler rendering checks.
 - GitHub Actions build that publishes PPTX, PDF and PNG artifacts.
 - A five-slide showcase plus an 18-slide Formula 1 sample.
 
@@ -66,7 +66,7 @@ Direct HTTPS image URLs are downloaded during generation and embedded into the P
 
 ## Quality gates
 
-1. `scripts/preflight.mjs` checks slide count, canvas bounds, chart data, layout requirements and likely text-density problems. `scripts/layout-audit.mjs` inspects object geometry and text-density risks. `scripts/font-audit.mjs` estimates text fit using per-run font sizes, character-width classes, paragraph wrapping and text-box insets; it reports likely overflow and inventories fonts. `scripts/package-audit.mjs` walks every internal OPC relationship, verifies target parts, inventories media/notes, and checks transition effects. Run `npm test` for the full gate.
+1. `scripts/preflight.mjs` checks slide count, canvas bounds, chart data, layout requirements and likely text-density problems. `scripts/layout-audit.mjs` inspects object geometry and text-density risks. `scripts/font-audit.mjs` estimates text fit using per-run font sizes, character-width classes, paragraph wrapping and text-box insets; it reports likely overflow and inventories fonts. `scripts/accessibility-audit.mjs` checks image alternative descriptions, very small text, and contrast where explicit foreground/background colors can be paired. `scripts/package-audit.mjs` walks every internal OPC relationship, verifies target parts, inventories media/notes, and checks transition effects. Run `npm test` for the full gate.
 2. JSON Schema validation rejects unsupported slide data. The PPTX package validator checks core Office parts, slide XML, relationships, and 16:9 dimensions.
 3. CI opens each generated deck in LibreOffice and exports PDF and per-slide PNG files.
 4. The render test checks that the PDF page count and PNG count match the slide count.
