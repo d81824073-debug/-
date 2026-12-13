@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import dns from "node:dns/promises";
+import net from "node:net";
 import pptxgen from "pptxgenjs";
 import Ajv from "ajv";
 
@@ -65,14 +67,53 @@ const slide=()=>pptx.addSlide("MASTER");
 const contentY=2.55;
 const tempAssets=fs.mkdtempSync(path.join(os.tmpdir(),"ppt-studio-assets-"));
 const downloadedAssets=[];
+function isPublicAddress(address) {
+ const version=net.isIP(address);
+ if(version===4){
+  const octets=address.split(".").map(Number),[a,b]=octets;
+  return !(a===0||a===10||a===127||a>=224||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127));
+ }
+ if(version===6){
+  const ip=address.toLowerCase();
+  return !(ip==="::"||ip==="::1"||ip.startsWith("fc")||ip.startsWith("fd")||ip.startsWith("fe8")||ip.startsWith("fe9")||ip.startsWith("fea")||ip.startsWith("feb")||ip.startsWith("::ffff:127.")||ip.startsWith("::ffff:10.")||ip.startsWith("::ffff:192.168."));
+ }
+ return false;
+}
+async function assertPublicHttps(url,slideNo){
+ if(url.protocol!=="https:"||url.username||url.password) throw new Error("Slide "+slideNo+": image URLs must be public HTTPS URLs without credentials.");
+ const host=url.hostname.replace(/^\\[|\\]$/g,"").toLowerCase();
+ if(host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")) throw new Error("Slide "+slideNo+": private image hosts are not allowed.");
+ if(net.isIP(host)){if(!isPublicAddress(host)) throw new Error("Slide "+slideNo+": private image IP addresses are not allowed.");return;}
+ let records;
+ try{records=await dns.lookup(host,{all:true,verbatim:true});}catch{throw new Error("Slide "+slideNo+": image host could not be resolved.");}
+ if(!records.length||records.some(record=>!isPublicAddress(record.address))) throw new Error("Slide "+slideNo+": image host resolves to a private or non-public IP address.");
+}
 async function resolveImageAsset(value,slideNo){
- if(!/^https:\/\//i.test(value)){const local=path.resolve(base,value);if(!fs.existsSync(local))throw new Error("Slide "+slideNo+": image not found: "+local);return local;}
- const url=new URL(value);if(url.protocol!=="https:"||url.username||url.password||["localhost","127.0.0.1","::1"].includes(url.hostname))throw new Error("Slide "+slideNo+": unsafe image URL.");
- const response=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{"User-Agent":"PowerPointStudio/1.3"}});if(!response.ok)throw new Error("Slide "+slideNo+": image download failed ("+response.status+").");
- const finalUrl=new URL(response.url);if(finalUrl.protocol!=="https:"||["localhost","127.0.0.1","::1"].includes(finalUrl.hostname))throw new Error("Slide "+slideNo+": unsafe image redirect.");
- const type=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();const exts={"image/jpeg":".jpg","image/png":".png","image/gif":".gif","image/webp":".webp","image/tiff":".tif"};if(!exts[type])throw new Error("Slide "+slideNo+": unsupported image content type "+type);
- const declared=Number(response.headers.get("content-length")||0);if(declared>20971520)throw new Error("Slide "+slideNo+": image exceeds 20 MB.");const bytes=Buffer.from(await response.arrayBuffer());if(!bytes.length||bytes.length>20971520)throw new Error("Slide "+slideNo+": image empty or exceeds 20 MB.");
- const target=path.join(tempAssets,"image-"+downloadedAssets.length+exts[type]);fs.writeFileSync(target,bytes);downloadedAssets.push(target);return target;
+ if(!/^https:\\/\\//i.test(value)){const local=path.resolve(base,value);if(!fs.existsSync(local))throw new Error("Slide "+slideNo+": image not found: "+local);return local;}
+ let url=new URL(value),response;
+ for(let redirects=0;redirects<=5;redirects++){
+  await assertPublicHttps(url,slideNo);
+  response=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(20000),headers:{"User-Agent":"PowerPointStudio/1.4"}});
+  if([301,302,303,307,308].includes(response.status)){
+   const location=response.headers.get("location");
+   if(!location)throw new Error("Slide "+slideNo+": image redirect has no Location header.");
+   if(redirects===5)throw new Error("Slide "+slideNo+": too many image redirects.");
+   url=new URL(location,url);continue;
+  }
+  break;
+ }
+ if(!response?.ok)throw new Error("Slide "+slideNo+": image download failed ("+(response?.status||"unknown")+").");
+ const type=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase(),exts={"image/jpeg":".jpg","image/png":".png","image/gif":".gif","image/webp":".webp","image/tiff":".tif"};
+ if(!exts[type])throw new Error("Slide "+slideNo+": unsupported image content type "+type);
+ const declared=Number(response.headers.get("content-length")||0),limit=20971520;
+ if(declared>limit)throw new Error("Slide "+slideNo+": image exceeds 20 MB.");
+ const reader=response.body?.getReader();if(!reader)throw new Error("Slide "+slideNo+": image response has no readable body.");
+ const chunks=[];let total=0;
+ try{while(true){const {done,value:chunk}=await reader.read();if(done)break;total+=chunk.byteLength;if(total>limit){await reader.cancel();throw new Error("Slide "+slideNo+": image exceeds 20 MB.");}chunks.push(Buffer.from(chunk));}}
+ finally{reader.releaseLock();}
+ if(!total)throw new Error("Slide "+slideNo+": image is empty.");
+ const bytes=Buffer.concat(chunks,total),target=path.join(tempAssets,"image-"+downloadedAssets.length+exts[type]);
+ fs.writeFileSync(target,bytes);downloadedAssets.push(target);return target;
 }
 
 for (let i=0;i<deck.slides.length;i++) {
