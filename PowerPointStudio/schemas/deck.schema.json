@@ -28,7 +28,11 @@
         "midnight",
         "light",
         "editorial",
-        "neon"
+        "neon",
+        "obsidian",
+        "crimson",
+        "aurora",
+        "paper"
       ]
     },
     "slides": {
@@ -54,7 +58,10 @@
               "timeline",
               "image",
               "closing",
-              "video"
+              "video",
+              "cards",
+              "comparison",
+              "big-number"
             ]
           },
           "title": {
@@ -158,9 +165,22 @@
               }
             }
           },
-          "image": {
-            "type": "string"
+          "cards": {
+            "type": "array", "minItems": 2, "maxItems": 4,
+            "items": { "type": "object", "additionalProperties": false, "required": ["title", "body"],
+              "properties": {
+                "label": { "type": "string", "maxLength": 32 },
+                "title": { "type": "string", "minLength": 1, "maxLength": 90 },
+                "body": { "type": "string", "minLength": 1, "maxLength": 260 }
+              }
+            }
           },
+          "left": { "$ref": "#/definitions/comparisonSide" },
+          "right": { "$ref": "#/definitions/comparisonSide" },
+          "value": { "type": "string", "maxLength": 24 },
+          "label": { "type": "string", "maxLength": 120 },
+          "detail": { "type": "string", "maxLength": 300 },
+          "image": { "type": "string" },
           "imageCaption": {
             "type": "string"
           },
@@ -221,6 +241,19 @@
             "type": "string"
           }
         }
+      }
+    }
+  },
+  "definitions": {
+    "comparisonSide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "label": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 260 },
+        "points": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 100 } }
       }
     }
   }
