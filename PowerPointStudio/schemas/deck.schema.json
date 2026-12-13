@@ -215,7 +215,7 @@
           "videoUrl": {
             "type": "string",
             "format": "uri",
-            "pattern": "^https://(www\\\\.)?(youtube\\\\.com/embed/|youtube-nocookie\\\\.com/embed/)"
+            "pattern": "^https://(www\\.)?(youtube\\.com/embed/|youtube-nocookie\\.com/embed/)"
           },
           "videoCaption": {
             "type": "string"
