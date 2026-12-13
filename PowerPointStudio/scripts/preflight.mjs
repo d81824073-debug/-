@@ -21,6 +21,7 @@ for(const [i,s] of (deck.slides||[]).entries()){
  if(s.y!==undefined&&s.h!==undefined&&s.y+s.h>H+.001) errors.push("Slide "+n+": y + h exceeds the 16:9 canvas.");
  for(const key of ["x","y","w","h"]) if(s[key]!==undefined&&!Number.isFinite(s[key])) errors.push("Slide "+n+": "+key+" must be finite.");
  if(s.type==="chart"&&s.chart&&s.chart.labels?.length!==s.chart.values?.length) errors.push("Slide "+n+": chart labels and values must have equal lengths.");
+ if(s.type==="chart"&&s.chart&&!s.chart.source) warnings.push("Slide "+n+": chart has no source citation; add chart.source or clearly label the data as illustrative.");
  if(s.type==="cards"&&(!Array.isArray(s.cards)||s.cards.length<2||s.cards.length>4)) errors.push("Slide "+n+": cards layout needs 2–4 cards.");
  if(s.type==="comparison"&&(!s.left?.title||!s.right?.title)) errors.push("Slide "+n+": comparison needs left and right titles.");
  if(s.type==="big-number"&&!s.value) errors.push("Slide "+n+": big-number needs a value.");
@@ -28,6 +29,8 @@ for(const [i,s] of (deck.slides||[]).entries()){
  if(s.type==="process"&&(!Array.isArray(s.steps)||s.steps.length<2||s.steps.length>5)) errors.push("Slide "+n+": process needs 2–5 steps.");
  if(s.type==="table"&&(!Array.isArray(s.headers)||!Array.isArray(s.rows)||s.rows.some(row=>row.length!==s.headers.length))) errors.push("Slide "+n+": table rows must match the header count.");
  if(s.image&&/^http:/i.test(s.image)) errors.push("Slide "+n+": remote images must use HTTPS.");
+ if(s.image&&!s.alt) warnings.push("Slide "+n+": image has no descriptive alt text.");
+ if(s.type==="video"&&!s.videoCaption) warnings.push("Slide "+n+": video has no caption or fallback description.");
  if(s.image&&/^https:\/\//i.test(s.image)&&!s.imageCredit) warnings.push("Slide "+n+": external image has no imageCredit attribution.");
  const title=(s.title||"").trim();
  if(title){
