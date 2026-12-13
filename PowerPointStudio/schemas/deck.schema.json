@@ -24,7 +24,14 @@
     },
     "style": {
       "type": "string",
-      "enum": ["cinematic", "editorial", "swiss", "brutalist", "minimal", "data-story"]
+      "enum": [
+        "cinematic",
+        "editorial",
+        "swiss",
+        "brutalist",
+        "minimal",
+        "data-story"
+      ]
     },
     "theme": {
       "type": "string",
@@ -84,10 +91,43 @@
           "body": {
             "type": "string"
           },
-          "imageSide": { "type": "string", "enum": ["left", "right"] },
-          "headers": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "maxLength": 80 } },
-          "rows": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "array", "items": { "type": ["string", "number", "boolean"] }, "minItems": 2, "maxItems": 6 } },
-          "tableNote": { "type": "string", "maxLength": 240 },
+          "imageSide": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "headers": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 6
+            }
+          },
+          "tableNote": {
+            "type": "string",
+            "maxLength": 240
+          },
           "items": {
             "type": "array",
             "items": {
@@ -157,6 +197,10 @@
               },
               "seriesName": {
                 "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 240
               }
             }
           },
@@ -178,21 +222,55 @@
             }
           },
           "cards": {
-            "type": "array", "minItems": 2, "maxItems": 4,
-            "items": { "type": "object", "additionalProperties": false, "required": ["title", "body"],
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "body"
+              ],
               "properties": {
-                "label": { "type": "string", "maxLength": 32 },
-                "title": { "type": "string", "minLength": 1, "maxLength": 90 },
-                "body": { "type": "string", "minLength": 1, "maxLength": 260 }
+                "label": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 90
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                }
               }
             }
           },
-          "left": { "$ref": "#/definitions/comparisonSide" },
-          "right": { "$ref": "#/definitions/comparisonSide" },
-          "value": { "type": "string", "maxLength": 24 },
-          "label": { "type": "string", "maxLength": 120 },
-          "detail": { "type": "string", "maxLength": 300 },
-          "image": { "type": "string" },
+          "left": {
+            "$ref": "#/definitions/comparisonSide"
+          },
+          "right": {
+            "$ref": "#/definitions/comparisonSide"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "image": {
+            "type": "string"
+          },
           "imageCaption": {
             "type": "string"
           },
@@ -260,12 +338,31 @@
     "comparisonSide": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title"],
+      "required": [
+        "title"
+      ],
       "properties": {
-        "label": { "type": "string", "maxLength": 32 },
-        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
-        "body": { "type": "string", "maxLength": 260 },
-        "points": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 100 } }
+        "label": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "points": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
       }
     }
   }
