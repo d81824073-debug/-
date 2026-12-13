@@ -22,16 +22,29 @@ const themes = {
  midnight: { bg:"0A0D14", panel:"151D2B", panel2:"1B2638", fg:"F5F7FB", muted:"A7B2C5", accent:"62E6D5", accent2:"7C9BFF", line:"2A3549" },
  light: { bg:"F4F5F7", panel:"FFFFFF", panel2:"E8ECF2", fg:"18202B", muted:"5F6B7A", accent:"087F78", accent2:"3456A4", line:"D7DEE8" },
  editorial: { bg:"F5F0E7", panel:"EAE2D5", panel2:"E1D5C4", fg:"201C18", muted:"71665B", accent:"A94F32", accent2:"425E59", line:"D5C8B7" },
- neon: { bg:"080912", panel:"15152A", panel2:"20203B", fg:"FAF8FF", muted:"B6B1D0", accent:"C5FF4A", accent2:"B18CFF", line:"34314F" }
+ neon: { bg:"080912", panel:"15152A", panel2:"20203B", fg:"FAF8FF", muted:"B6B1D0", accent:"C5FF4A", accent2:"B18CFF", line:"34314F" },
+ obsidian: { bg:"080B10", panel:"111923", panel2:"192433", fg:"F2F6FC", muted:"9AA9BC", accent:"68D5FF", accent2:"A78BFA", line:"263648" },
+ crimson: { bg:"10090D", panel:"21121A", panel2:"301923", fg:"FFF4F5", muted:"C2A8B0", accent:"FF526B", accent2:"FFB36B", line:"482532" },
+ aurora: { bg:"071411", panel:"10231F", panel2:"17332C", fg:"F1FFF9", muted:"9DBCB0", accent:"69F0C1", accent2:"83B8FF", line:"25483D" },
+ paper: { bg:"F7F4ED", panel:"FFFFFF", panel2:"ECE7DC", fg:"22231F", muted:"686A63", accent:"D45B38", accent2:"3D6F68", line:"D9D3C7" }
 };
 const C = themes[deck.theme || "midnight"];
+const stylePresets = {
+ cinematic:{display:"Aptos Display",body:"Aptos",radius:.04,titleSize:36},
+ editorial:{display:"Georgia",body:"Aptos",radius:0,titleSize:34},
+ swiss:{display:"Arial",body:"Arial",radius:0,titleSize:32},
+ brutalist:{display:"Arial",body:"Arial",radius:0,titleSize:40},
+ minimal:{display:"Aptos Display",body:"Aptos",radius:0,titleSize:32},
+ "data-story":{display:"Aptos Display",body:"Aptos",radius:.08,titleSize:32}
+};
+const STYLE=stylePresets[deck.style||"cinematic"]||stylePresets.cinematic;
 const pptx = new pptxgen();
 pptx.layout = "LAYOUT_WIDE";
 pptx.author = deck.author || "PowerPoint Studio";
 pptx.subject = deck.subject || deck.title;
 pptx.title = deck.title;
 pptx.lang = deck.language || "ru-RU";
-pptx.theme = { headFontFace:"Aptos Display", bodyFontFace:"Aptos", lang:pptx.lang };
+pptx.theme = { headFontFace:STYLE.display, bodyFontFace:STYLE.body, lang:pptx.lang };
 pptx.defineSlideMaster({
  title:"MASTER", background:{color:C.bg},
  objects:[
@@ -42,10 +55,10 @@ pptx.defineSlideMaster({
  slideNumber:{x:12.68,y:7.14,color:C.muted,fontFace:"Aptos",fontSize:7}
 });
 const W=13.333;
-const tx=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,margin:0,breakLine:false,fit:"shrink",fontFace:"Aptos",fontSize:14,color:C.fg,valign:"mid",...o});
-const shape=(s,x,y,w,h,fill=C.panel,line=C.line)=>s.addShape(pptx.ShapeType.roundRect,{x,y,w,h,rectRadius:.16,radius:.16,line:{color:line,width:.8},fill:{color:fill}});
+const tx=(s,t,x,y,w,h,o={})=>s.addText(t,{x,y,w,h,margin:0,breakLine:false,fit:"shrink",fontFace:STYLE.body,fontSize:15,color:C.fg,valign:"mid",...o});
+const shape=(s,x,y,w,h,fill=C.panel,line=C.line)=>s.addShape(STYLE.radius===0?pptx.ShapeType.rect:pptx.ShapeType.roundRect,{x,y,w,h,rectRadius:STYLE.radius,radius:STYLE.radius,line:{color:line,width:.8},fill:{color:fill}});
 const tag=(s,t,x=.72,y=.55)=>tx(s,(t||"").toUpperCase(),x,y,8,.2,{fontSize:8,bold:true,charSpacing:2,color:C.accent});
-const heading=(s,t,x=.72,y=1.0,w=11.8)=>tx(s,t,x,y,w,.78,{fontFace:"Aptos Display",fontSize:28,bold:true,charSpacing:-.6});
+const heading=(s,t,x=.72,y=1.0,w=11.8)=>tx(s,t,x,y,w,.78,{fontFace:STYLE.display,fontSize:STYLE.titleSize,bold:true,charSpacing:-.6});
 const sub=(s,t,x=.75,y=1.86,w=10.9)=>tx(s,t,x,y,w,.5,{fontSize:12,color:C.muted,valign:"top"});
 const addNotes=(s,n)=>{if(n && typeof s.addNotes==="function") s.addNotes(n);};
 const slide=()=>pptx.addSlide("MASTER");
@@ -67,7 +80,7 @@ for (let i=0;i<deck.slides.length;i++) {
  switch(d.type) {
   case "cover":
    tag(s,d.eyebrow||"A POWERFUL PRESENTATION",.82,.8);
-   tx(s,d.title||deck.title,.82,2.0,8.5,1.65,{fontFace:"Aptos Display",fontSize:36,bold:true,charSpacing:-1.0,valign:"mid"});
+   tx(s,d.title||deck.title,.82,2.0,8.5,1.65,{fontFace:STYLE.display,fontSize:STYLE.titleSize+4,bold:true,charSpacing:-1.0,valign:"mid"});
    if(d.subtitle) tx(s,d.subtitle,.86,4.0,7.3,.8,{fontSize:16,color:C.muted,valign:"top"});
    shape(s,9.55,1.55,2.7,3.8,C.panel);
    tag(s,"THE BIG IDEA",9.88,1.9);
@@ -76,7 +89,7 @@ for (let i=0;i<deck.slides.length;i++) {
    break;
   case "section":
    tag(s,d.eyebrow||"CHAPTER");
-   tx(s,d.title||"",.75,2.1,10.8,1.25,{fontFace:"Aptos Display",fontSize:38,bold:true,charSpacing:-.8});
+   tx(s,d.title||"",.75,2.1,10.8,1.25,{fontFace:STYLE.display,fontSize:STYLE.titleSize+6,bold:true,charSpacing:-.8});
    if(d.subtitle) tx(s,d.subtitle,.78,3.65,8.5,.7,{fontSize:16,color:C.muted});
    break;
   case "bullets":
@@ -174,6 +187,50 @@ for (let i=0;i<deck.slides.length;i++) {
    tx(s,d.label||"",.9,4.05,9.7,.72,{fontFace:"Aptos Display",fontSize:25,bold:true});
    if(d.detail) tx(s,d.detail,.92,5.0,9.4,.7,{fontSize:14,color:C.muted,valign:"top"});
    s.addShape(pptx.ShapeType.rect,{x:10.85,y:1.85,w:.08,h:3.75,line:{color:C.accent,transparency:100},fill:{color:C.accent}});
+   break;
+  }
+  case "hero-image": {
+   if(!d.image) throw new Error("Slide "+(i+1)+": hero-image requires image.");
+   const imagePath=await resolveImageAsset(d.image,i+1);
+   s.background={color:"080B10"};
+   s.addImage({path:imagePath,x:0,y:0,w:W,h:7.5,sizing:{type:"cover",w:W,h:7.5},altText:d.alt||d.title||"Hero photograph"});
+   s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:W,h:7.5,line:{color:"080B10",transparency:100},fill:{color:"080B10",transparency:36}});
+   s.addShape(pptx.ShapeType.rect,{x:0,y:4.65,w:W,h:2.85,line:{color:"080B10",transparency:100},fill:{color:"080B10",transparency:20}});
+   tag(s,d.eyebrow||"FEATURE STORY",.86,5.0);
+   tx(s,d.title||deck.title,.86,5.38,10.8,1.0,{fontFace:STYLE.display,fontSize:36,bold:true,color:"FFFFFF",valign:"mid"});
+   if(d.subtitle) tx(s,d.subtitle,.9,6.45,9.5,.4,{fontSize:14,color:"F0F0F0"});
+   break;
+  }
+  case "image-text": {
+   if(!d.image) throw new Error("Slide "+(i+1)+": image-text requires image.");
+   const imagePath=await resolveImageAsset(d.image,i+1), side=d.imageSide||"left";
+   const ix=side==="right"?6.85:.72, tx0=side==="right"?.78:6.65, iw=5.78;
+   s.addImage({path:imagePath,x:ix,y:1.55,w:iw,h:4.95,sizing:{type:"cover",w:iw,h:4.95},altText:d.alt||d.title||"Editorial photograph"});
+   tag(s,d.eyebrow||"IN FOCUS",tx0,1.72);
+   tx(s,d.title||"",tx0,2.2,5.75,1.2,{fontFace:STYLE.display,fontSize:30,bold:true,valign:"top"});
+   if(d.body) tx(s,d.body,tx0,3.7,5.55,1.8,{fontSize:17,color:C.muted,valign:"top"});
+   if(d.imageCaption) tx(s,d.imageCaption,ix,6.58,iw,.22,{fontSize:8,color:C.muted});
+   if(d.imageCredit) tx(s,"Source: "+d.imageCredit,ix,6.82,iw,.16,{fontSize:7,color:C.muted});
+   break;
+  }
+  case "process": {
+   tag(s,d.eyebrow||"HOW IT WORKS"); heading(s,d.title||"From idea to impact");
+   const steps=(d.steps||[]).slice(0,5);
+   if(steps.length<2) throw new Error("Slide "+(i+1)+": process needs 2–5 steps.");
+   const left=.82, top=2.35, gap=.2, colW=(11.7-gap*(steps.length-1))/steps.length;
+   steps.forEach((v,j)=>{const x=left+j*(colW+gap);
+    tx(s,String(j+1).padStart(2,"0"),x,top,colW,.7,{fontFace:STYLE.display,fontSize:36,bold:true,color:j===0?C.accent:C.muted});
+    s.addShape(pptx.ShapeType.line,{x,y:top+.85,w:colW-.15,h:0,line:{color:j===0?C.accent:C.line,width:2}});
+    tx(s,v.title,x,top+1.15,colW-.12,.62,{fontFace:STYLE.display,fontSize:18,bold:true,valign:"top"});
+    if(v.body) tx(s,v.body,x,top+1.95,colW-.12,1.35,{fontSize:12,color:C.muted,valign:"top"});
+   }); break;
+  }
+  case "table": {
+   tag(s,d.eyebrow||"REFERENCE"); heading(s,d.title||"Detailed view");
+   if(!Array.isArray(d.headers)||!Array.isArray(d.rows)||d.headers.length<2||d.rows.some(row=>row.length!==d.headers.length)) throw new Error("Slide "+(i+1)+": table requires headers and rows with matching columns.");
+   const data=[d.headers.map(v=>({text:String(v),options:{bold:true,color:C.accent,fill:C.panel2}})),...d.rows.map(row=>row.map(v=>String(v)))];
+   s.addTable(data,{x:.78,y:2.25,w:11.75,h:3.9,border:{type:"solid",color:C.line,pt:.7},color:C.fg,fontFace:STYLE.body,fontSize:12,margin:.12,breakLine:false,autoFit:false,fit:"shrink",rowH:.48,fill:C.panel,transparency:0,autoPage:false});
+   if(d.tableNote) tx(s,d.tableNote,.82,6.35,11.5,.3,{fontSize:9,color:C.muted});
    break;
   }
   case "closing":
