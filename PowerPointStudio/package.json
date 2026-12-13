@@ -1,6 +1,6 @@
 {
   "name": "powerpoint-studio",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Data-driven, editable PowerPoint authoring engine with validation and rendering QA.",
@@ -8,10 +8,11 @@
     "build": "node src/generate.mjs",
     "build:example": "node src/build-deck.mjs examples/demo.json dist/demo.pptx",
     "validate": "node scripts/validate.mjs dist/showcase.pptx",
-    "test": "npm run preflight && npm run build && npm run validate && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run render-check && npm run render:demo",
+    "test": "npm run preflight && npm run build && npm run validate && node scripts/layout-audit.mjs dist/showcase.pptx && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run audit:layout && npm run render-check && npm run render:demo",
     "render-check": "node scripts/render-check.mjs dist/showcase.pptx",
     "render:demo": "node scripts/render-check.mjs dist/demo.pptx",
-    "preflight": "node scripts/preflight.mjs examples/demo.json"
+    "preflight": "node scripts/preflight.mjs examples/demo.json",
+    "audit:layout": "node scripts/layout-audit.mjs dist/demo.pptx"
   },
   "dependencies": {
     "jszip": "^3.10.1",
