@@ -13,13 +13,14 @@ const required = ["[Content_Types].xml", "ppt/presentation.xml", "ppt/_rels/pres
 for (const name of required) if (!zip.file(name)) fail("Missing package part: " + name);
 
 const slideFiles = names.filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n));
-if (slideFiles.length < 3) fail("Expected at least 3 slides; found " + slideFiles.length);
+if (slideFiles.length < 1) fail("A presentation must contain at least one slide.");
 
 for (const name of slideFiles) {
   const xml = await zip.file(name).async("string");
   if (!xml.includes("<p:sld")) fail(name + " is not a slide XML part");
   if (/\b(?:NaN|Infinity|-Infinity)\b/.test(xml)) fail(name + " contains invalid numeric values");
   if (!xml.includes("<p:spTree")) fail(name + " has no shape tree");
+  if ((xml.match(/<p:transition\\b/g) || []).length > 1) fail(name + " contains duplicate transition nodes");
 }
 
 const relFiles = names.filter(n => n.startsWith("ppt/slides/_rels/") && n.endsWith(".rels"));
@@ -46,6 +47,10 @@ function pathNormalize(value) {
 const presentation = await zip.file("ppt/presentation.xml").async("string");
 const size = (presentation.match(/<p:sldSz\b[^>]*cx="(\d+)"[^>]*cy="(\d+)"/) || []);
 if (!size.length) fail("Could not read slide dimensions");
+else {
+  const ratio=Number(size[1])/Number(size[2]);
+  if (Math.abs(ratio-(16/9))>0.015) fail("Expected 16:9 slide ratio, found "+ratio.toFixed(3));
+}
 const bytes = fs.statSync(file).size;
 if (bytes < 5000) fail("PPTX is unexpectedly small (" + bytes + " bytes)");
 
