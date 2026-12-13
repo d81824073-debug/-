@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import pptxgen from "pptxgenjs";
 import Ajv from "ajv";
 
@@ -49,6 +50,17 @@ const sub=(s,t,x=.75,y=1.86,w=10.9)=>tx(s,t,x,y,w,.5,{fontSize:12,color:C.muted,
 const addNotes=(s,n)=>{if(n && typeof s.addNotes==="function") s.addNotes(n);};
 const slide=()=>pptx.addSlide("MASTER");
 const contentY=2.55;
+const tempAssets=fs.mkdtempSync(path.join(os.tmpdir(),"ppt-studio-assets-"));
+const downloadedAssets=[];
+async function resolveImageAsset(value,slideNo){
+ if(!/^https:\/\//i.test(value)){const local=path.resolve(base,value);if(!fs.existsSync(local))throw new Error("Slide "+slideNo+": image not found: "+local);return local;}
+ const url=new URL(value);if(url.protocol!=="https:"||url.username||url.password||["localhost","127.0.0.1","::1"].includes(url.hostname))throw new Error("Slide "+slideNo+": unsafe image URL.");
+ const response=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{"User-Agent":"PowerPointStudio/1.3"}});if(!response.ok)throw new Error("Slide "+slideNo+": image download failed ("+response.status+").");
+ const finalUrl=new URL(response.url);if(finalUrl.protocol!=="https:"||["localhost","127.0.0.1","::1"].includes(finalUrl.hostname))throw new Error("Slide "+slideNo+": unsafe image redirect.");
+ const type=(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();const exts={"image/jpeg":".jpg","image/png":".png","image/gif":".gif","image/webp":".webp","image/tiff":".tif"};if(!exts[type])throw new Error("Slide "+slideNo+": unsupported image content type "+type);
+ const declared=Number(response.headers.get("content-length")||0);if(declared>20971520)throw new Error("Slide "+slideNo+": image exceeds 20 MB.");const bytes=Buffer.from(await response.arrayBuffer());if(!bytes.length||bytes.length>20971520)throw new Error("Slide "+slideNo+": image empty or exceeds 20 MB.");
+ const target=path.join(tempAssets,"image-"+downloadedAssets.length+exts[type]);fs.writeFileSync(target,bytes);downloadedAssets.push(target);return target;
+}
 
 for (let i=0;i<deck.slides.length;i++) {
  const d=deck.slides[i], s=slide();
@@ -112,9 +124,7 @@ for (let i=0;i<deck.slides.length;i++) {
   case "image": {
    tag(s,d.eyebrow||"VISUAL STORY"); heading(s,d.title||"Визуальный акцент");
    if(!d.image) throw new Error("Slide "+(i+1)+": image path or HTTPS URL is required.");
-   const remote=/^https:\/\//i.test(d.image);
-   const imagePath=remote?d.image:path.resolve(base,d.image);
-   if(!remote && !fs.existsSync(imagePath)) throw new Error("Slide "+(i+1)+": image not found: "+imagePath);
+   const imagePath=await resolveImageAsset(d.image,i+1);
    const ix=d.x??.82, iy=d.y??2.1, iw=d.w??11.65, ih=d.h??4.15;
    s.addImage({path:imagePath,x:ix,y:iy,w:iw,h:ih,sizing:{type:d.fit==="contain"?"contain":"cover",w:iw,h:ih},altText:d.alt||d.title||"Presentation photograph"});
    if(d.imageCaption) tx(s,d.imageCaption,ix,iy+ih+.08,Math.min(iw,11.5),.25,{fontSize:9,color:C.muted});
@@ -148,6 +158,7 @@ for (let i=0;i<deck.slides.length;i++) {
 const out=path.resolve(outputFile);
 fs.mkdirSync(path.dirname(out),{recursive:true});
 await pptx.writeFile({fileName:out});
+fs.rmSync(tempAssets,{recursive:true,force:true});
 
 // PptxGenJS focuses on slide content; add standards-based PowerPoint transitions
 // to the slide XML package after generation. Keep the transition node in the
