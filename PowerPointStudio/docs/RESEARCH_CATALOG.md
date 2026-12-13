@@ -59,3 +59,11 @@ Use public galleries as visual references, not proof that one model is universal
 
 ## Licensing caution
 Repositories have different licenses and dependencies. Read upstream LICENSE/notices before copying code, templates, screenshots, fonts, or media. This catalog records concepts and links; it does not vendor third-party source.
+
+## 2026-12-13 — Native object animation feasibility
+
+- The installed production dependency remains upstream `pptxgenjs@4.0.1`; its documented API covers slide transitions but does not expose a native object-build animation API.
+- A separate fork, `@shbernal/pptxgenjs@11.0.0`, documents `slide.addAnimation()` with preset effects and triggers, but its own npm page marks the package deprecated/unmaintained, states it is a hard fork detached from upstream, and requires Node.js 24+. The current project CI and runtime target Node 22.
+- Decision: do not replace the stable production dependency with an abandoned fork or raise the runtime floor just to claim animation support. Treat object-level animation as a separately engineered OOXML feature: use PowerPoint-generated fixtures, preserve shape IDs, validate `p:timing` and relationships, and test actual PowerPoint/LibreOffice behavior before exposing it as supported.
+- Keep the existing transition support and document the limitation until a deterministic, cross-client-tested implementation exists.
+- References: PptxGenJS upstream package/API; `@shbernal/pptxgenjs` npm package and its animation API documentation.
