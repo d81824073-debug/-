@@ -14,6 +14,12 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 - GitHub Actions build that publishes PPTX, PDF and PNG artifacts.
 - A five-slide showcase plus a nine-slide Formula 1 sample.
 
+## Design knowledge and agent workflow
+
+- [Professional Presentation Playbook](docs/PROFESSIONAL_PRESENTATION_PLAYBOOK.md) — narrative, art direction, composition, media, charts, review loop, quality checklist.
+- [Research Catalog](docs/RESEARCH_CATALOG.md) — open-source generators, professional AI presentation galleries, papers, and adoption guidance.
+- [AGENTS.md](AGENTS.md) — required workflow instructions for agents working on this project.
+
 ## Run locally
 
 Requires Node.js 20+ and LibreOffice/Poppler for the full render test.
