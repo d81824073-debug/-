@@ -1,0 +1,47 @@
+# Presentation Generation Research Catalog
+
+Research snapshot: 2026-12-13. Living reading list; upstream projects change.
+
+## Open-source systems
+- PPT Master — AI-native editable PPTX; strategy-first workflow, narrative modes, style/template distillation, native OOXML, animations, speaker notes. https://github.com/hugohe3/ppt-master
+- PPT Master Examples — real generated decks in editorial, technical blueprint, corporate, pixel-art, and data-journalism styles. https://github.com/hugohe3/ppt-master-examples
+- Presenton — self-hosted AI slide product; template gallery, prompt/document input, editing, custom templates, editable PPTX/PDF. https://github.com/presenton/presenton
+- PPTAgent — research/agentic generation; reference-deck analysis and iterative editing. https://github.com/icip-cas/PPTAgent
+- Huashu Design — agent-oriented design system, broad style library, real imagery, web/PPT/video outputs. https://github.com/alchaincyf/huashu-design
+- Frontend Slides — animated HTML presentation skill; fixed 16:9 stage, distinctive art direction, motion restraint, style previews. https://github.com/zarazhangrui/frontend-slides
+- Slidev — Markdown/Vue developer presentations, diagrams, code, math, presenter mode. https://github.com/slidevjs/slidev
+- reveal.js — browser-native transitions, fragments, nested sections, presenter view, plugins. https://github.com/hakimel/reveal.js
+- Marp — reproducible Markdown-to-slide authoring. https://github.com/marp-team/marp
+- PptxGenJS — native PowerPoint generation library. https://github.com/gitbrent/PptxGenJS
+- OpenPresentation / OPF — structured deck format, design checks, rendering, agent workflows. https://github.com/OpenPresentation/opf
+
+## Professional AI product examples
+- PPT Master live examples: https://hugohe3.github.io/ppt-master-examples/
+- Presenton template gallery: https://presenton.ai/explore
+- Gamma: https://gamma.app/
+- Beautiful.ai: https://www.beautiful.ai/
+- Canva presentations: https://www.canva.com/presentations/
+- Genspark AI Slides: https://www.genspark.ai/
+Use public galleries as visual references, not proof that one model is universally more powerful. Demo decks are selected outputs, not controlled model benchmarks.
+
+## Papers and design references
+- Awesome Presentation Generation (papers, projects, datasets, commercial products): https://github.com/xubinrui/Awesome-Presentation-Generation
+- OpenPresentation slide design principles: https://www.openpresentation.org/docs/reference/slide-design-principles
+- PPTAgent: https://arxiv.org/abs/2501.03936
+- AutoPresent: https://arxiv.org/abs/2501.00912
+- EvoPresent: https://arxiv.org/abs/2510.05571
+- PreGenie: https://arxiv.org/abs/2505.21660
+- DeepSlides: https://arxiv.org/abs/2605.26451
+- University of Wisconsin presentation design handout: https://designlab.wisc.edu/wp-content/uploads/sites/548/2021/10/Design-Principles-for-Presentations_CA-100_Handout_F21.pdf
+
+## Selection guidance for PowerPoint Studio
+1. Keep PptxGenJS as the lightweight, editable PPTX renderer.
+2. Adopt narrative planning, separation of story and visual style, reference-template analysis, and iterative reviewer loop from PPT Master/PPTAgent.
+3. Borrow gallery/preview and template-customization ideas from Presenton.
+4. Use HTML/Slidev/reveal.js as optional companions when native PPTX cannot express an effect reliably.
+5. Implement media search/import only with source attribution, rights metadata, and stable downloads.
+6. Add geometry/text-fit/media validation before expanding slide templates.
+7. Evaluate outputs by rendered slides, not star counts or README claims.
+
+## Licensing caution
+Repositories have different licenses and dependencies. Read upstream LICENSE/notices before copying code, templates, screenshots, fonts, or media. This catalog records concepts and links; it does not vendor third-party source.
