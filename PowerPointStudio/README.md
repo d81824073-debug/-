@@ -5,7 +5,7 @@ A zero-cost, reproducible PPTX authoring and QA toolkit, isolated from the Andro
 ## Included capabilities
 
 - PptxGenJS-powered editable text, shapes and native PowerPoint charts.
-- JSON-driven authoring engine with 13 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `closing`.
+- JSON-driven authoring engine with 14 layouts: `cover`, `section`, `bullets`, `split`, `quote`, `stats`, `chart`, `timeline`, `image`, `video`, `cards`, `comparison`, `big-number`, `closing`.
 - Eight visual themes: `midnight`, `light`, `editorial`, `neon`, `obsidian`, `crimson`, `aurora`, `paper`.
 - Per-slide native fade, push and wipe transitions.
 - Speaker notes; local photos or direct HTTPS image URLs, with crop/contain positioning, alt text, captions and source credits.
