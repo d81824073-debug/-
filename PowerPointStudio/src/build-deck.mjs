@@ -81,7 +81,7 @@ function isPublicAddress(address) {
 }
 async function assertPublicHttps(url,slideNo){
  if(url.protocol!=="https:"||url.username||url.password) throw new Error("Slide "+slideNo+": image URLs must be public HTTPS URLs without credentials.");
- const host=url.hostname.replace(/^\\[|\\]$/g,"").toLowerCase();
+ const host=url.hostname.replaceAll("[","").replaceAll("]","").toLowerCase();
  if(host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")) throw new Error("Slide "+slideNo+": private image hosts are not allowed.");
  if(net.isIP(host)){if(!isPublicAddress(host)) throw new Error("Slide "+slideNo+": private image IP addresses are not allowed.");return;}
  let records;
@@ -89,7 +89,7 @@ async function assertPublicHttps(url,slideNo){
  if(!records.length||records.some(record=>!isPublicAddress(record.address))) throw new Error("Slide "+slideNo+": image host resolves to a private or non-public IP address.");
 }
 async function resolveImageAsset(value,slideNo){
- if(!/^https:\\/\\//i.test(value)){const local=path.resolve(base,value);if(!fs.existsSync(local))throw new Error("Slide "+slideNo+": image not found: "+local);return local;}
+ if(!value.toLowerCase().startsWith("https://")){const local=path.resolve(base,value);if(!fs.existsSync(local))throw new Error("Slide "+slideNo+": image not found: "+local);return local;}
  let url=new URL(value),response;
  for(let redirects=0;redirects<=5;redirects++){
   await assertPublicHttps(url,slideNo);
