@@ -8,7 +8,7 @@
     "build": "node src/generate.mjs",
     "build:example": "node src/build-deck.mjs examples/demo.json dist/demo.pptx",
     "validate": "node scripts/validate.mjs dist/showcase.pptx",
-    "test": "npm run build && npm run validate && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run render-check",
+    "test": "npm run build && npm run validate && npm run build:example && node scripts/validate.mjs dist/demo.pptx && npm run render-check && npm run render:demo",
     "render-check": "node scripts/render-check.mjs dist/showcase.pptx",
     "render:demo": "node scripts/render-check.mjs dist/demo.pptx"
   },
