@@ -23,9 +23,8 @@ pptx.defineSlideMaster({
   objects: [
     { line: { x: 0.55, y: 7.12, w: 12.22, h: 0, line: { color: "283246", width: 0.7 } } },
     { text: { text: "POWERPOINT STUDIO", options: { x: 0.58, y: 7.18, w: 3.2, h: 0.16, fontFace: "Aptos", fontSize: 7, color: "7F8BA3", charSpacing: 1.6, margin: 0 } } },
-    { text: { text: "DESIGN SYSTEM / 01", options: { x: 10.7, y: 7.18, w: 2.0, h: 0.16, fontFace: "Aptos", fontSize: 7, color: "7F8BA3", align: "right", charSpacing: 1.2, margin: 0 } } }
+    { text: { text: "DESIGN SYSTEM / 2026", options: { x: 10.7, y: 7.18, w: 2.0, h: 0.16, fontFace: "Aptos", fontSize: 7, color: "7F8BA3", align: "right", charSpacing: 1.2, margin: 0 } } }
   ],
-  slideNumber: { x: 12.55, y: 7.15, color: "AAB4C5", fontFace: "Aptos", fontSize: 8 }
 });
 
 const C = {
