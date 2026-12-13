@@ -14,6 +14,17 @@ Research snapshot: 2026-12-13. Living reading list; upstream projects change.
 - Marp — reproducible Markdown-to-slide authoring. https://github.com/marp-team/marp
 - PptxGenJS — native PowerPoint generation library. https://github.com/gitbrent/PptxGenJS
 - OpenPresentation / OPF — structured deck format, design checks, rendering, agent workflows. https://github.com/OpenPresentation/opf
+- SlidePoise — agentic, free-form visual design, editable PPTX, semantic planning and rendered critique. https://github.com/henryhyw/slidepoise
+- siril9/presentation-skill — source-first JSON decks, native charts, editable output and rendered visual QA. https://github.com/siril9/presentation-skill
+- PoplarPoplar/presentation-skill_-PPTskill — geometry, text-fit, overlap, contrast, placeholder and rendered visual QA gates. https://github.com/PoplarPoplar/presentation-skill_-PPTskill
+- Noi1r/powerpoint-skill — paper-to-deck workflows, diagrams, math, proofreading and visual audit. https://github.com/Noi1r/powerpoint-skill
+
+## Professional presentation examples and portfolios
+- Liegeois Designs — executive, investor, keynote, healthcare and corporate presentation case studies: https://www.liegeoisdesigns.com/work
+- Pixel Presentation — resort, Nike product storytelling, investor decks, 3D and animated PowerPoint examples: https://www.pixelpresentation.com/work
+- Apple's 2007 iPhone keynote (historical product-launch storytelling): https://www.appleeventsarchive.com/
+- Hans Rosling, “The best stats you've ever seen” — narrative data visualization: https://www.ted.com/talks/hans_rosling_the_best_stats_ever_seen
+- Anna Rosling Rönnlund, Dollar Street — documentary photography used as data evidence: https://www.ted.com/talks/anna_rosling_ronnlund_see_how_the_rest_of_the_world_lives_organized_by_income
 
 ## Professional AI product examples
 - PPT Master live examples: https://hugohe3.github.io/ppt-master-examples/
@@ -27,6 +38,7 @@ Use public galleries as visual references, not proof that one model is universal
 ## Papers and design references
 - Awesome Presentation Generation (papers, projects, datasets, commercial products): https://github.com/xubinrui/Awesome-Presentation-Generation
 - OpenPresentation slide design principles: https://www.openpresentation.org/docs/reference/slide-design-principles
+- RSNA presentation best practices: https://www.rsna.org/-/media/files/rsna/annual-meeting/preparing-to-attend/faculty-and-presenter-resources/rsna-2023-presentation-best-practices-v2.pdf
 - PPTAgent: https://arxiv.org/abs/2501.03936
 - AutoPresent: https://arxiv.org/abs/2501.00912
 - EvoPresent: https://arxiv.org/abs/2510.05571
@@ -42,6 +54,8 @@ Use public galleries as visual references, not proof that one model is universal
 5. Implement media search/import only with source attribution, rights metadata, and stable downloads.
 6. Add geometry/text-fit/media validation before expanding slide templates.
 7. Evaluate outputs by rendered slides, not star counts or README claims.
+8. Treat visual authenticity as a system property: distinct layouts, evidence-led images, art direction, restrained decoration and intentional rhythm; do not rely on random variation.
+9. Run geometric and content QA before visual inspection; then inspect rendered slides and perform at least one fix-and-render cycle.
 
 ## Licensing caution
 Repositories have different licenses and dependencies. Read upstream LICENSE/notices before copying code, templates, screenshots, fonts, or media. This catalog records concepts and links; it does not vendor third-party source.
