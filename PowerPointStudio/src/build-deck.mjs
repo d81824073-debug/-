@@ -146,6 +146,36 @@ for (let i=0;i<deck.slides.length;i++) {
    if(d.videoCaption) tx(s,d.videoCaption,vx,vy+vh+.08,Math.min(vw,11.5),.25,{fontSize:9,color:C.muted});
    break;
   }
+  case "cards": {
+   tag(s,d.eyebrow||"KEY IDEAS"); heading(s,d.title||"Главные идеи");
+   const cards=(d.cards||[]).slice(0,4);
+   if(cards.length<2) throw new Error("Slide "+(i+1)+": cards layout needs 2–4 cards.");
+   const cols=cards.length===2?2:cards.length===3?3:2, rows=Math.ceil(cards.length/cols);
+   const gap=.24, cw=(11.85-gap*(cols-1))/cols, ch=rows===1?3.55:1.72;
+   cards.forEach((v,j)=>{const col=j%cols,row=Math.floor(j/cols),x=.74+col*(cw+gap),y=2.35+row*(ch+.24);
+    shape(s,x,y,cw,ch,C.panel);tag(s,v.label||String(j+1).padStart(2,"0"),x+.24,y+.25);
+    tx(s,v.title||"",x+.24,y+.68,cw-.5,.48,{fontSize:18,bold:true});
+    tx(s,v.body||"",x+.24,y+1.25,cw-.5,Math.max(.35,ch-1.42),{fontSize:11,color:C.muted,valign:"top"});
+   }); break;
+  }
+  case "comparison": {
+   tag(s,d.eyebrow||"SIDE BY SIDE"); heading(s,d.title||"Сравнение");
+   const sides=[d.left,d.right];
+   if(sides.some(v=>!v||!v.title)) throw new Error("Slide "+(i+1)+": comparison requires left and right objects with titles.");
+   sides.forEach((v,j)=>{const x=.75+j*6.08;shape(s,x,2.25,5.78,4.0,j===0?C.panel:C.panel2);
+    tag(s,v.label||("OPTION 0"+(j+1)),x+.3,2.58);tx(s,v.title,x+.3,3.0,5.15,.62,{fontSize:22,bold:true});
+    if(v.body) tx(s,v.body,x+.3,3.78,5.1,.55,{fontSize:12,color:C.muted,valign:"top"});
+    (v.points||[]).slice(0,4).forEach((p,k)=>{const yy=4.48+k*.38;s.addShape(pptx.ShapeType.ellipse,{x:x+.32,y:yy+.08,w:.1,h:.1,line:{color:C.accent,transparency:100},fill:{color:C.accent}});tx(s,p,x+.55,yy,4.85,.28,{fontSize:10});});
+   }); break;
+  }
+  case "big-number": {
+   tag(s,d.eyebrow||"THE KEY FIGURE");
+   tx(s,d.value||"",.82,1.65,7.8,2.25,{fontFace:"Aptos Display",fontSize:76,bold:true,color:C.accent,charSpacing:-2});
+   tx(s,d.label||"",.9,4.05,9.7,.72,{fontFace:"Aptos Display",fontSize:25,bold:true});
+   if(d.detail) tx(s,d.detail,.92,5.0,9.4,.7,{fontSize:14,color:C.muted,valign:"top"});
+   s.addShape(pptx.ShapeType.rect,{x:10.85,y:1.85,w:.08,h:3.75,line:{color:C.accent,transparency:100},fill:{color:C.accent}});
+   break;
+  }
   case "closing":
    tag(s,d.eyebrow||"THANK YOU",.82,.85);
    tx(s,d.title||"Спасибо за внимание",.82,2.05,10.6,1.5,{fontFace:"Aptos Display",fontSize:38,bold:true,charSpacing:-.8});
