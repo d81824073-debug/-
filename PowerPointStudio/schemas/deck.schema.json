@@ -53,7 +53,8 @@
               "chart",
               "timeline",
               "image",
-              "closing"
+              "closing",
+              "video"
             ]
           },
           "title": {
@@ -174,6 +175,50 @@
               "push",
               "wipe"
             ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 13.333
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7.5
+          },
+          "w": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 13.333
+          },
+          "h": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 7.5
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          },
+          "alt": {
+            "type": "string"
+          },
+          "imageCredit": {
+            "type": "string"
+          },
+          "video": {
+            "type": "string"
+          },
+          "videoUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://(www\\\\.)?(youtube\\\\.com/embed/|youtube-nocookie\\\\.com/embed/)"
+          },
+          "videoCaption": {
+            "type": "string"
           }
         }
       }
