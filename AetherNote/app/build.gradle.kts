@@ -8,8 +8,8 @@ android {
         applicationId = "com.aethernote.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 9
-        versionName = "2.3.0"
+        versionCode = 10
+        versionName = "2.4.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
