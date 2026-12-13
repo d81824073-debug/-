@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import JSZip from "jszip";
 
-const input = path.resolve("dist/showcase.pptx");
+const input = path.resolve(process.argv[2] || "dist/showcase.pptx");
 const outDir = path.resolve("dist/render");
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -26,14 +26,15 @@ const expected = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml
 const converted = run("libreoffice", ["--headless", "--convert-to", "pdf", "--outdir", outDir, input]);
 if (converted === null) process.exit(0);
 
-const pdf = path.join(outDir, "showcase.pdf");
+const baseName = path.basename(input, path.extname(input));
+const pdf = path.join(outDir, baseName + ".pdf");
 if (!fs.existsSync(pdf)) throw new Error("LibreOffice did not create the PDF preview.");
 const info = run("pdfinfo", [pdf]);
 if (info === null) process.exit(0);
 const pages = Number((info.match(/^Pages:\s+(\d+)/m) || [])[1]);
 if (pages !== expected) throw new Error("Rendered page count " + pages + " does not match PPTX slide count " + expected);
 
-run("pdftoppm", ["-png", "-r", "110", pdf, path.join(outDir, "slide")]);
+run("pdftoppm", ["-png", "-r", "110", pdf, path.join(outDir, baseName + "-slide")]);
 const previews = fs.readdirSync(outDir).filter(n => /^slide-\d+\.png$/.test(n));
 if (previews.length !== expected) throw new Error("Expected " + expected + " PNG previews, found " + previews.length);
 console.log("PASS: LibreOffice rendered " + pages + " slides; PDF and " + previews.length + " PNG previews created.");
